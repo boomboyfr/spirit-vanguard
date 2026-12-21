@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spirit Vanguard — Rift of the Oni King</title>
+  <meta name="description" content="Spirit Vanguard: Rift of the Oni King — a hand-crafted pixel-art tower defense. Six orders, fifteen waves, endless rift.">
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="styles.css?v=13">
+</head>
+<body>
+<div id="stage" class="menu-mode">
+
+  <!-- ======================= TOP HUD ======================= -->
+  <header id="hud">
+    <div class="hud-brand">
+      <canvas id="crest" class="px" width="22" height="22"></canvas>
+      <div class="brand-text">
+        <div class="brand-title">SPIRIT VANGUARD</div>
+        <div class="brand-sub">RIFT OF THE ONI KING</div>
+      </div>
+    </div>
+    <div class="hud-stats">
+      <div class="stat" id="statWave"><span class="stat-k">WAVE</span><span class="stat-v" id="hudWave">0/15</span></div>
+      <div class="stat" id="statLives" title="Village lives — every foe that reaches the torii gate costs lives."><canvas id="icoHeart" class="ico" width="16" height="14"></canvas><span class="stat-v" id="hudLives">15</span></div>
+      <div class="stat" id="statGold" title="Gold — earned from kills and wave clears."><canvas id="icoCoin" class="ico" width="14" height="14"></canvas><span class="stat-v gold" id="hudGold">220</span></div>
+    </div>
+    <div class="spirit-wrap" id="spiritWrap" title="Spirit — fuels Spirit Arts. Regenerates over time and surges with every kill.">
+      <canvas id="icoSpirit" class="ico" width="14" height="17"></canvas>
+      <div class="spirit-main">
+        <div class="spirit-top"><span class="stat-k">SPIRIT</span><span id="hudSpiritTxt">30 / 100</span></div>
+        <div class="spirit-bar"><div id="hudSpiritFill"></div><div class="spirit-ticks"></div></div>
+      </div>
+    </div>
+    <button id="btnNext" title="Call the next wave early for bonus gold (Space)">
+      <span class="n-top" id="nextLabel">NEXT</span>
+      <span class="n-val" id="nextVal">0:24</span>
+    </button>
+    <div class="hud-btns">
+      <button class="hbtn wide" id="btnSpeed" title="Game speed (F)">1×</button>
+      <button class="hbtn" id="btnPause" title="Pause (P / Esc)">II</button>
+      <button class="hbtn" id="btnHelp" title="Field manual">?</button>
+      <button class="hbtn toggle on" id="btnMusic" title="Toggle music">MUS</button>
+      <button class="hbtn toggle on" id="btnSound" title="Toggle sound effects (M mutes all)">SFX</button>
+    </div>
+  </header>
+
+  <!-- ======================= BATTLEFIELD ======================= -->
+  <canvas id="game" width="1920" height="840"></canvas>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ======================= BOTTOM DOCK ======================= -->
+  <footer id="dock">
+    <div class="dock-group" id="buildRow"></div>
+    <div id="selPanel"></div>
+    <div class="dock-group" id="artRow"></div>
+  </footer>
+
+  <!-- ======================= MAIN MENU ======================= -->
+  <section class="overlay" id="menu">
+    <div class="menu-wrap">
+      <div class="menu-left">
+        <div class="eyebrow"><span class="dot"></span>HOSHIMURA VILLAGE · THE NIGHT OF THE RIFT</div>
+        <h1 class="logo"><span class="logo-top">SPIRIT</span><span class="logo-bot">VANGUARD</span></h1>
+        <div class="logo-sub">— RIFT OF THE ONI KING —</div>
+        <p class="menu-pitch">A rift has torn open at the village gate, and oni are pouring down the old valley road. Six orders of spirit warriors answer the call. Build your vanguard, channel Spirit Arts, and hold the line for fifteen waves.</p>
+        <div class="diff-head">CHOOSE YOUR TRIAL</div>
+        <div class="diff-row" id="diffRow"></div>
+        <div class="diff-desc" id="diffDesc"></div>
+        <div class="menu-actions">
+          <button id="btnStart" class="btn btn-primary btn-lg">START DEFENSE</button>
+          <button id="btnHowto" class="btn">FIELD MANUAL</button>
+        </div>
+        <div class="best-line" id="bestLine"></div>
+      </div>
+      <div class="menu-right">
+        <div class="roster-head">THE SIX ORDERS</div>
+        <div id="roster"></div>
+        <div class="menu-foot"><b>1–6</b> build · <b>Q W E R</b> arts<br><b>Space</b> call wave · <b>F</b> speed · <b>P</b> pause</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= FIELD MANUAL ======================= -->
+  <section class="overlay hidden" id="howto">
+    <div class="panel manual-panel">
+      <div class="manual-head">
+        <h2 class="panel-title">FIELD MANUAL</h2>
+        <div class="mh-sub">SPIRIT VANGUARD · RIFT OF THE ONI KING</div>
+        <button class="btn" id="btnManualClose">CLOSE (ESC)</button>
+      </div>
+      <div class="manual-tabs" role="tablist" aria-label="Field manual sections">
+        <button class="mtab active" data-page="basics" type="button" role="tab" aria-selected="true">HOW TO PLAY</button>
+        <button class="mtab" data-page="orders" type="button" role="tab" aria-selected="false">THE SIX ORDERS</button>
+        <button class="mtab" data-page="arsenal" type="button" role="tab" aria-selected="false">ARTS &amp; FOES</button>
+      </div>
+      <div class="manual-body">
+        <div class="manual-page active" data-page="basics">
+          <div class="mp-basics">
+            <div class="mp-col">
+              <div class="m-h">THE NIGHT OF THE RIFT</div>
+              <p>The rift at Hoshimura's western gate spills oni onto the valley road. Build vanguard orders on the grass beside the road and stop them before they reach the <b>torii gate</b> on the far right. Every escapee costs lives — at zero, the village falls.</p>
+              <p>Survive <b>15 waves</b> to win. Bosses arrive on waves <em>5, 10 and 15</em>; victory unlocks the <b>Endless Rift</b>.</p>
+              <div class="m-h">GOLD &amp; SPIRIT</div>
+              <p>Kills and wave clears pay <b>gold</b>; calling a wave early pays up to <b>+10 bonus gold</b>. Towers upgrade to Rank 3. <em>Spirit</em> refills over time and with every kill — spend it on Spirit Arts.</p>
+              <div class="m-h">FIELD NOTES</div>
+              <p><b>Phys</b> damage is cut by armor; <b>spirit</b> damage by spirit resistance. Burn, marks and Spirit Arts ignore both. Lantern Monks heal allies — drop them first. Hex Slimes split into two Ash Mites.</p>
+              <p>Build where the road doubles back so towers cover two lanes. Right-click or <em>Esc</em> cancels an armed mode.</p>
+            </div>
+            <div class="mp-col">
+              <div class="m-h">CONTROLS</div>
+              <div class="m-keys">
+                <div class="ks"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd><kbd>5</kbd><kbd>6</kbd></div><div>Pick an order, then click grass to build.</div>
+                <div class="ks"><kbd>Click</kbd></div><div>Select a tower or cast an armed Spirit Art.</div>
+                <div class="ks"><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd></div><div>Arm a Spirit Art, then click the road.</div>
+                <div class="ks"><kbd>U</kbd></div><div>Upgrade the selected tower (up to Rank 3).</div>
+                <div class="ks"><kbd>X</kbd></div><div>Sell the selected tower for a 70% refund.</div>
+                <div class="ks"><kbd>T</kbd></div><div>Cycle targeting: First / Strong / Near.</div>
+                <div class="ks"><kbd>Space</kbd></div><div>Call the next wave early for bonus gold.</div>
+                <div class="ks"><kbd>F</kbd></div><div>Cycle game speed: 1× / 2× / 3×.</div>
+                <div class="ks"><kbd>P</kbd><kbd>Esc</kbd></div><div>Pause the battle, or cancel the armed mode.</div>
+                <div class="ks"><kbd>M</kbd></div><div>Mute or unmute all audio.</div>
+                <div class="ks"><kbd>?</kbd></div><div>Reopen this Field Manual from the HUD.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="manual-page" data-page="orders">
+          <div class="mp-orders">
+            <div class="m-order">
+              <canvas data-portrait="kaze" width="36" height="44"></canvas>
+              <div><div class="mo-name" style="color:#9ffcf1">KAZE · GALE ORDER <span>60g</span></div>
+              <div class="mo-desc">Rin's shuriken fan out to <b>extra targets</b> at higher ranks. Cheap swarm — physical damage is blunted by armor.</div></div>
+            </div>
+            <div class="m-order">
+              <canvas data-portrait="ember" width="36" height="44"></canvas>
+              <div><div class="mo-name" style="color:#ffc09a">EMBER · EMBER ORDER <span>90g</span></div>
+              <div class="mo-desc">Hana's cone slash hits several foes. Ranks add <b>burn</b>; Rank 3 adds a 360° spin every 5th slash. Physical damage.</div></div>
+            </div>
+            <div class="m-order">
+              <canvas data-portrait="hex" width="36" height="44"></canvas>
+              <div><div class="mo-name" style="color:#dcc0ff">HEX · VEIL ORDER <span>105g</span></div>
+              <div class="mo-desc">Sora's homing orb splashes and <b>slows</b>. Rank 3 marks foes for <b>+20% damage</b>. Spirit damage.</div></div>
+            </div>
+            <div class="m-order">
+              <canvas data-portrait="star" width="36" height="44"></canvas>
+              <div><div class="mo-name" style="color:#ffe9a8">STAR · NOVA ORDER <span>135g</span></div>
+              <div class="mo-desc">Kaio's long-range ki bolt. Every 4th / 5th shot fires a piercing <b>Supernova beam</b>. Spirit damage.</div></div>
+            </div>
+            <div class="m-order">
+              <canvas data-portrait="storm" width="36" height="44"></canvas>
+              <div><div class="mo-name" style="color:#ffe98a">STORM · THUNDER ORDER <span>120g</span></div>
+              <div class="mo-desc">Raiga's bolts leap to nearby foes, weakening per jump. Ranks 2–3 add a brief <b>stun</b>. Spirit damage.</div></div>
+            </div>
+            <div class="m-order">
+              <canvas data-portrait="shrine" width="36" height="44"></canvas>
+              <div><div class="mo-name" style="color:#ffb8d2">SHRINE · SHRINE ORDER <span>85g</span></div>
+              <div class="mo-desc">Never attacks. Miyu's aura grants nearby orders <b>+15% / +22% / +30% damage</b>; only the strongest aura applies.</div></div>
+            </div>
+            <div class="mp-span">
+              <div class="m-h">FIELD NOTES</div>
+              <p><b>Phys</b> damage is cut by armor; <b>spirit</b> damage by spirit resistance. Burn, marks and Spirit Arts ignore both. Lantern Monks heal allies — drop them first. Hex Slimes split into two Ash Mites. Build where the road doubles back so towers cover two lanes.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="manual-page" data-page="arsenal">
+          <div class="mp-arsenal">
+            <div class="mp-col">
+              <div class="m-h">SPIRIT ARTS</div>
+              <div class="m-art"><canvas data-art="gale" width="36" height="36"></canvas><div>
+                <div class="mo-name" style="color:#9ffcf1">Q · CLONE CYCLONE <span>35 SPIRIT</span></div>
+                <div class="mo-desc">4s vortex: damage over time and <b>45% slow</b>.</div></div></div>
+              <div class="m-art"><canvas data-art="ember" width="36" height="36"></canvas><div>
+                <div class="mo-name" style="color:#ffc09a">W · RISING SUN <span>40 SPIRIT</span></div>
+                <div class="mo-desc">Instant searing slash + lingering <b>burn</b> and scorch.</div></div></div>
+              <div class="m-art"><canvas data-art="hex" width="36" height="36"></canvas><div>
+                <div class="mo-name" style="color:#dcc0ff">E · ECLIPSE DOMAIN <span>45 SPIRIT</span></div>
+                <div class="mo-desc">Brief stun, then <b>55% slow</b> and dark damage over 5s.</div></div></div>
+              <div class="m-art"><canvas data-art="star" width="36" height="36"></canvas><div>
+                <div class="mo-name" style="color:#ffe9a8">R · NOVA LANCE <span>55 SPIRIT</span></div>
+                <div class="mo-desc">Colossal ki pillar: huge burst and <b>1.8s stun</b>.</div></div></div>
+              <p class="mp-note">Art damage scales with the current wave. Arm an art, hover the road to preview its radius, then click to cast.</p>
+              <div class="m-h">TIPS</div>
+              <p>Save Nova Lance for bosses or dense packs. Clone Cyclone and Eclipse Domain buy time on long corners.</p>
+            </div>
+            <div class="mp-col">
+              <div class="m-h">RIFT FOES</div>
+              <div class="m-foe">
+                <b>Ash Imp</b><span>Basic oni footsoldier.</span>
+                <b>Rift Wisp</b><span>Fast, fragile flyer.</span>
+                <b>Iron Oni</b><span>Armored brute · costs 2 lives.</span>
+                <b>Veil Wraith</b><span>Resists spirit damage.</span>
+                <b>Hex Slime</b><span>Splits into two Ash Mites.</span>
+                <b>Lantern Monk</b><span>Heals nearby allies.</span>
+                <b>Oni Lord</b><span>War cry hastens allies.</span>
+                <b>Storm Serpent</b><span>Thunder-dashes the road.</span>
+                <b>Rift Sovereign</b><span>Wards &amp; summons at 66/33%.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="manual-foot">
+        <span class="mf-hint">TIP: Rank 3 towers and well-timed Spirit Arts turn boss waves.</span>
+        <button class="btn" id="btnManualClose2">GOT IT</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= PAUSE ======================= -->
+  <section class="overlay hidden" id="pause">
+    <div class="panel pause-panel">
+      <h2 class="panel-title">PAUSED</h2>
+      <p class="panel-sub" id="pauseSub">Wave 1 · The battle holds its breath.</p>
+      <div class="pause-stack">
+        <button class="btn btn-primary" id="btnResume">RESUME</button>
+        <button class="btn" id="btnRestart">RESTART RUN</button>
+        <button class="btn" id="btnPauseHelp">FIELD MANUAL</button>
+        <button class="btn btn-rose" id="btnQuit">QUIT TO MENU</button>
+        <div class="pause-toggles">
+          <button class="btn" id="btnPMusic">MUSIC: ON</button>
+          <button class="btn" id="btnPSound">SOUND: ON</button>
+        </div>
+      </div>
+      <div class="pause-hint">P / ESC / SPACE resume · M mute all</div>
+    </div>
+  </section>
+
+  <!-- ======================= RESULT ======================= -->
+  <section class="overlay hidden" id="result">
+    <div class="panel result-panel" id="resultPanel">
+      <div class="res-kicker" id="resKicker">VICTORY</div>
+      <h2 class="res-title" id="resTitle">THE RIFT IS SEALED</h2>
+      <div class="res-sub" id="resSub"></div>
+      <div class="score-box">
+        <span class="sc-label">SCORE</span>
+        <span class="sc-val" id="resScore">0</span>
+        <span id="resBadge"></span>
+      </div>
+      <div class="res-grid" id="resGrid"></div>
+      <div class="result-actions">
+        <button class="btn btn-primary" id="btnEndless">CONTINUE ENDLESS</button>
+        <button class="btn" id="btnAgain">PLAY AGAIN</button>
+        <button class="btn" id="btnResultMenu">MAIN MENU</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+<noscript><div class="noscript">Spirit Vanguard needs JavaScript enabled to run.</div></noscript>
+
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/towers_art.js"></script>
+<script src="js/enemies_art.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/world.js"></script>
+<script src="js/game.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
