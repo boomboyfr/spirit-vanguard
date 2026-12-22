@@ -500,6 +500,38 @@
   });
   $('btnMusic').addEventListener('click', toggleMusic);
   $('btnSound').addEventListener('click', toggleSound);
+
+  const screenHelp = $('screenHelp');
+  const screenButtons = document.querySelectorAll('.fullscreen');
+  function syncFullscreen() {
+    const label = document.fullscreenElement ? 'Exit fullscreen (G)' : 'Enter fullscreen (G)';
+    screenButtons.forEach(button => {
+      button.title = label;
+      button.setAttribute('aria-label', label);
+    });
+    resizeStage();
+  }
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) return await document.exitFullscreen();
+      if (document.fullscreenEnabled) return await document.documentElement.requestFullscreen();
+    } catch {
+      if (document.fullscreenElement) return;
+    }
+    pauseGame();
+    const embedded = window.self !== window.top;
+    $('openGame').hidden = !embedded;
+    $('openGame').href = location.href;
+    $('screenMessage').textContent = embedded
+      ? 'This page blocks fullscreen. Open a fresh game in a new tab and press G there. Your current run stays here.'
+      : 'Your browser blocked fullscreen. Try the fullscreen option in your browser menu.';
+    screenHelp.showModal();
+  }
+  screenButtons.forEach(button => button.addEventListener('click', toggleFullscreen));
+  $('closeScreenHelp').addEventListener('click', () => screenHelp.close());
+  $('openGame').addEventListener('click', () => screenHelp.close());
+  document.addEventListener('fullscreenchange', syncFullscreen);
+  syncFullscreen();
   $('btnNext').addEventListener('click', () => {
     unlockAudio();
     if (game.state === 'playing' && (game.phase === 'prep' || game.phase === 'intermission')) game.callNextWave();
@@ -535,8 +567,14 @@
   const DIGIT_TO_ORDER = { Digit1: 'kaze', Digit2: 'ember', Digit3: 'hex', Digit4: 'star', Digit5: 'storm', Digit6: 'shrine', Numpad1: 'kaze', Numpad2: 'ember', Numpad3: 'hex', Numpad4: 'star', Numpad5: 'storm', Numpad6: 'shrine' };
   const KEY_TO_ART = { KeyQ: 'gale', KeyW: 'ember', KeyE: 'hex', KeyR: 'star' };
   window.addEventListener('keydown', (ev) => {
+    if (screenHelp.open) return;
     if (ev.ctrlKey || ev.altKey || ev.metaKey) return;
     const code = ev.code, key = ev.key;
+    if (code === 'KeyG') {
+      ev.preventDefault();
+      if (!ev.repeat) toggleFullscreen();
+      return;
+    }
     const tgt = ev.target;
     // Let a keyboard-focused button activate natively on Enter / Space.
     if (tgt && tgt.tagName === 'BUTTON' && (code === 'Enter' || code === 'NumpadEnter' || code === 'Space')) return;
