@@ -6,7 +6,7 @@
   <title>Spirit Vanguard — Rift of the Oni King</title>
   <meta name="description" content="Spirit Vanguard: Rift of the Oni King — a hand-crafted pixel-art tower defense. Six orders, fifteen waves, endless rift.">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="styles.css?v=13">
+  <link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
 <div id="stage" class="menu-mode">
@@ -42,6 +42,7 @@
       <button class="hbtn" id="btnHelp" title="Field manual">?</button>
       <button class="hbtn toggle on" id="btnMusic" title="Toggle music">MUS</button>
       <button class="hbtn toggle on" id="btnSound" title="Toggle sound effects (M mutes all)">SFX</button>
+      <button class="hbtn fullscreen" type="button" aria-keyshortcuts="g"></button>
     </div>
   </header>
 
@@ -70,13 +71,14 @@
         <div class="menu-actions">
           <button id="btnStart" class="btn btn-primary btn-lg">START DEFENSE</button>
           <button id="btnHowto" class="btn">FIELD MANUAL</button>
+          <button class="hbtn fullscreen" type="button" aria-keyshortcuts="g"></button>
         </div>
         <div class="best-line" id="bestLine"></div>
       </div>
       <div class="menu-right">
         <div class="roster-head">THE SIX ORDERS</div>
         <div id="roster"></div>
-        <div class="menu-foot"><b>1–6</b> build · <b>Q W E R</b> arts<br><b>Space</b> call wave · <b>F</b> speed · <b>P</b> pause</div>
+        <div class="menu-foot"><b>1–6</b> build · <b>Q W E R</b> arts · <b>G</b> fullscreen<br><b>Space</b> call wave · <b>F</b> speed · <b>P</b> pause</div>
       </div>
     </div>
   </section>
@@ -249,6 +251,12 @@
   </section>
 
 </div>
+<dialog id="screenHelp" aria-labelledby="screenTitle">
+  <h2 id="screenTitle">Fullscreen unavailable</h2>
+  <p id="screenMessage"></p>
+  <a id="openGame" class="btn btn-primary" target="_blank" rel="noopener">OPEN GAME IN NEW TAB</a>
+  <button class="btn" type="button" id="closeScreenHelp">CLOSE</button>
+</dialog>
 <noscript><div class="noscript">Spirit Vanguard needs JavaScript enabled to run.</div></noscript>
 
 <script src="js/data.js"></script>
@@ -260,6 +268,6 @@
 <script src="js/world.js"></script>
 <script src="js/game.js"></script>
 <script src="js/render.js"></script>
-<script src="js/ui.js"></script>
+<script src="js/ui.js?v=14"></script>
 </body>
 </html>
