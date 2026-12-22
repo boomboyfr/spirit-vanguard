@@ -110,6 +110,27 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
   border: 2px solid #3a5184; box-shadow: 0 2px 0 #060b15, inset 0 1px 0 rgba(140, 180, 255, 0.25);
 }
 .hbtn:hover { filter: brightness(1.2); }
+.fullscreen { display: grid; place-items: center; color: var(--teal); }
+.fullscreen::before {
+  content: ""; width: 16px; height: 16px; background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 0);
+  mask: linear-gradient(to right, black 3px, transparent 3px 13px, black 13px)
+          center / 100% 6px space,
+        linear-gradient(to bottom, black 3px, transparent 3px 13px, black 13px)
+          center / 6px 100% space;
+}
+:fullscreen .fullscreen::before {
+  background: var(--gold);
+  mask: linear-gradient(to right, transparent 3px, black 3px 6px, transparent 6px 10px, black 10px 13px, transparent 13px)
+          center / 100% 6px space,
+        linear-gradient(to bottom, transparent 3px, black 3px 6px, transparent 6px 10px, black 10px 13px, transparent 13px)
+          center / 6px 100% space;
+}
+#screenHelp { max-width: min(440px, 94vw); padding: 20px; background: var(--panel); color: var(--cream); border: 2px solid var(--line-lt); font: 14px/1.5 var(--sk); }
+#screenHelp::backdrop { background: #04060ccc; }
+#screenHelp h2 { color: var(--gold); font-size: 17px; }
+#screenHelp .btn { margin-top: 8px; text-decoration: none; }
+#screenHelp [hidden] { display: none; }
 .hbtn:active { transform: translateY(1px); box-shadow: 0 1px 0 #060b15; }
 .hbtn.wide { min-width: 38px; }
 .hbtn.toggle { font-size: 9.5px; padding: 0 4px; color: #4d6188; background: #0b1120; border-color: #223257; text-decoration: line-through; box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.5); }
