@@ -1,142 +1,47 @@
-# SPIRIT VANGUARD — Rift of the Oni King
+# Drift Den
 
-A hand-crafted pixel-art tower defense game in pure HTML, CSS and vanilla JavaScript. Six spirit orders, four Spirit Arts, fifteen waves, three bosses and an endless rift.
+A browser racing game built on a 960×540 canvas. Race around the Lantern Cup circuits, drift through corners, and use items to get ahead of the AI racers.
 
-![Spirit Vanguard title screen](assets/title.png)
+## Running it
 
-## Play
-
-Click or tap the title screen, or press Enter or Space. Choose a map and trial, then select **Start Defense**. The **Title Screen** button returns to the cover.
-
-For GitHub Pages, keep index.html at the repository root alongside assets, js and styles.css. Publish the branch root as a static site. Browser saves are local to the site and do not transfer from an offline copy.
-
-
-Open **`index.html`** directly in a modern browser (`file://` works). There is no build step, no server, no package install and no network access at runtime — fonts, artwork and audio are all local or generated in code.
-
-## Battlefields
-
-Pick a map on the title screen, then choose a trial. The game remembers both selections. Restarts and Endless Rift keep the active road. Best scores are separate for each map and trial. Older records belong to Hoshimura.
-
-- **Hoshimura** keeps the original village road and pond.
-- **Maple Pass** winds through autumn groves. Cover the hairpin near the pond.
-- **Frost Ridge** has the shortest route. Put damage near the entrance.
-- **Tide Shrine** crosses three bridges. Build beside their exits to cover the approach.
-
-## Stars and charms
-
-A victory earns one star. Keep at least half your starting lives for two, or finish without leaks for three. Each battlefield and trial keeps its highest rating, up to 36 stars in total. Earlier winning records grant one star because the old scores did not record remaining lives. Ratings are saved under `sv_stars_v1`. Keep using the same browser and project location to retain local saves.
-
-Use **Charms** on the title screen to equip one optional starting bonus. Unlock Lucky Coin (+15 gold) at one star, Spirit Bell (+10 Spirit) at three and Gate Seal (+2 lives) at six. Stars are never spent.
-
-## Rank 3 paths
-
-Upgrade a Rank 2 tower with **U** or the **Path** button. Combat pauses for the choice. Press **1** or **2** to specialize, or **Esc** to cancel without spending gold. A turquoise dash or two gold marks at the tower's feet identify its path.
-
-| Order | First path | Second path |
-| --- | --- | --- |
-| Kaze | Windrunner shoots every 0.28s | Five Winds throws five blades |
-| Ember | Sunwheel spins every third slash | Wildfire burns for 32 damage per second for four seconds |
-| Hex | Still Moon slows by 55% for three seconds | Black Lotus expands splash and marks for 25% more damage |
-| Star | Meteor deals 165 base damage | Pulsar fires a nova every third shot |
-| Storm | Sky Chain strikes up to seven enemies | Thunderclap stuns for 0.5s before resistance |
-| Shrine | Sun Blessing increases damage by 40% | Moon Garden extends the 30% aura to range 92 |
-
-## Settings and combat feedback
-
-Open **Settings** from the menu or pause screen for music and effect levels, screen shake, particles and four-second intermissions. Short breaks reduce the maximum early-call bonus to two gold between waves. Map themes change during boss waves. Boss portraits show health and ability timing. Results count damage actually dealt, excluding overkill, and include contributions from sold towers.
-
-## How a run works
-
-- **Goal:** survive 15 waves on your chosen battlefield. Every foe that reaches the torii gate costs lives (1 by default, 2 for Iron Oni, 5/8/10 for bosses). Lose all lives and the village falls.
-- **Build:** pick one of six orders from the dock (or press `1`–`6`), hover an open tile to scout its range and road coverage, then click to place. Upgrades go up to Rank 3.
-- **Economy:** gold comes from kills and wave clears. Calling a wave early (Space / NEXT button) pays a bonus of up to +10 gold, depending on how much prep time is left.
-- **Spirit:** starts at 30 / 100, regenerates slowly, gains +1.8 per kill and refills fully when a boss dies. It fuels the four Spirit Arts (`Q W E R`), which deal true damage that armor and spirit resist never reduce, and scale with the current wave number.
-- **Difficulty trials:** Wanderer (260 gold, 20 lives, 82% foe HP, 95% speed, 1.1× income), Vanguard (220 gold, 15 lives, standard), Legend (185 gold, 12 lives, 122% foe HP, 107% speed, 0.95× income).
-- **Endless:** winning unlocks *Enter the Endless Rift*. Bosses in endless waves gain extra HP multipliers.
-- **Scores:** personal bests per battlefield and trial (score, wave, kills) are saved to `localStorage` under `sv_best_v1`; audio, map and trial preferences under `sv_prefs_v1`.
+Open `index.html` in a browser. If the fonts or images don't load when opened straight from disk, serve the folder with any local web server, for example `python -m http.server` and then visit `http://localhost:8000`.
 
 ## Controls
 
-| Input | Action |
-| --- | --- |
-| `1`–`6` / click dock order | Arm an order for placement (click again or `Esc` cancels) |
-| `Q` `W` `E` `R` / click dock art | Arm a Spirit Art, hover the road for the radius, click to cast |
-| `U` | Upgrade the selected tower |
-| `X` | Sell the selected tower for 70% of gold spent |
-| `T` | Cycle targeting: First / Strong / Near |
-| `Space` | Call the next wave early (bonus gold) |
-| `F` | Cycle game speed 1× / 2× / 3× |
-| `V` / click **WAVE** in the HUD | Toggle the wave preview panel |
-| `P` `Esc` | Pause; `Esc` closes the panel or armed mode first |
-| `M` | Mute / unmute audio |
-| `G` | Toggle fullscreen |
-| `←` `→` / `1`–`4` in the manual | Switch manual tabs |
-
-Buttons drop focus after a click, so hotkeys keep working even after pressing Play, a dock card or a panel button. The game auto-pauses when the window loses focus.
-
-## The six orders
-
-| Key | Order | Hero | Role | Cost | Damage |
-| --- | --- | --- | --- | --- | --- |
-| `1` | KAZE — Gale Shinobi | Rin | Swift swarm; shuriken storms that fan out across the lane | 60 | Physical |
-| `2` | EMBER — Ember Blade | Hana | Crimson slashes with cleave and lingering burn | 90 | Physical |
-| `3` | HEX — Veil Sorcerer | Sora | Homing eclipse orbs that slow, splash and mark | 105 | Spirit |
-| `4` | STAR — Star Fist | Kaio | Long-range ki blasts with piercing supernovas | 135 | Spirit |
-| `5` | STORM — Thunder Drummer | Raiga | Chained lightning bolts that can stun | 120 | Spirit |
-| `6` | SHRINE — Shrine Maiden | Miyu | Never attacks; her aura amplifies the damage of nearby orders | 85 | Support |
-
-Every order upgrades twice through named ranks (R1 → R2 → R3). The selected-tower panel shows live stats, the road tiles covered, kills and total damage, plus a **next-rank preview** with exact stat deltas (e.g. `NEXT R3 · DMG 29 +10 · RNG 74 +6 · FAN ×3 +1`).
-
-## Spirit Arts
-
-| Key | Art | Cost | Effect |
-| --- | --- | --- | --- |
-| `Q` | Clone Cyclone | 35 | Radius 42, 4s vortex: 8 + 2.2×wave every 0.35s and a 45% slow |
-| `W` | Rising Sun | 40 | Radius 40: burst 75 + 18×wave, burn 15 + 4.5×wave/s for 4s, then a scorch pool for 3.5s |
-| `E` | Eclipse Domain | 45 | Radius 48: burst 30 + 8×wave + 1.3s stun, then 5s of 8 + 2.2×wave every 0.5s and a 55% slow |
-| `R` | Nova Lance | 55 | Radius 42: 180 + 46×wave and a 1.8s stun |
-
-Status effects: **Burn** ignores armor and spirit resist and does not stack; **Mark** (Rank 3 Hex) makes foes take +20% from every source for 2.5s; **Slow** never stacks, strongest wins, and bosses shrug off 50–60%; **Stun** halts movement and attacks, and bosses only suffer 40% of its duration.
-
-## Tower-defense features built in
-
-- **Wave preview (`V` or click WAVE):** a scouting panel listing every foe type in the incoming wave (or remaining foes mid-wave) with count, effective HP, speed, leak cost, armor, spirit resist, boss bounty and role tags. It also shows total foes, lives at stake before splits, HP/speed multipliers for the current trial and wave, a boss callout, the early-call bonus, and updates live while a wave is in progress.
-- **Next-rank upgrade preview:** the selection panel shows the next rank's name and each stat's new value and change; maxed towers read `RANK 3 MASTERED`.
-- **Placement coverage readout:** while an order is armed, the panel shows how many road tiles the tile under the cursor would cover, and those tiles are highlighted on the field alongside the range ring.
-- **Bestiary tab:** generated at boot from the live `SV.ENEMIES` table so numeric stats (HP, speed, gold, leak, armor, spirit resist) and abilities never drift from the game.
-- **Spirit Arts tab:** exact numbers for every art, channeling rules, status-effect reference and field tips.
-- **Readable feedback:** floating damage/gold text, range rings, boss banners, wave banners, low-gold states on upgrade buttons, auto-pause on blur, endless mode after victory, map and trial best scores.
-
-## Presentation and art
-
-- **Stage:** logical 960×604 layout — HUD 52 px, battlefield 420 px, dock 132 px. The `#game` canvas backing store is 1920×840 (960×420 CSS), drawn with `ctx.setTransform(2,0,0,2,0,0)` and `ctx.scale(2,2)` into the 480×210 world (4× backing resolution).
-- **Sprites** are painted at 72×88 for heroes, 72×72 for enemies and 120×128 for bosses. Preview both frames of each rank in `tools/sprites.html`.
-- **Logo lockup:** the menu pairs the `SPIRIT VANGUARD` title with a canvas crest painted from `S.logoCrest(8)` (gold ring, crimson torii, violet/teal rift, six order beads).
-- **Banner:** `assets/banner.png` (1280×640) is key art built procedurally from the game's own sprites and fonts; `index.html` references it through `og:image`. It can be regenerated with `tools/banner.html` (referenced paths are relative to the project root).
+- Enter: start
+- Arrow keys or A / D: steer
+- W / Up: gas, S / Down: brake
+- Space or Shift: drift (hold while turning)
+- X: use item
+- P or Esc: pause
+- M: mute, F: fullscreen
+- H: in-game guide
 
 ## Project layout
 
-| Path | Purpose |
-| --- | --- |
-| `index.html` | Stage markup: HUD, wave preview, selection panel, dock, overlays, field manual |
-| `styles.css` | Full 960×604 layout, panels, dock cards, manual typography |
-| `js/data.js` | Constants, path, road-coverage helper, difficulty trials, tower/art tables, enemy table, wave generator |
-| `js/audio.js` | WebAudio SFX and procedural music |
-| `js/sprites.js`, `js/pixel_kit.js` | Sprite registry, animation frames and pixel drawing helpers |
-| `js/art_*.js` | Six orders, ten regular enemies and three bosses |
-| `js/icons.js` | Icon set, art icons, logo crest painter |
-| `js/world.js` | Map tiles, road, lanterns, torii, decor |
-| `js/game.js` | Simulation: placement, combat, targeting, auras, statuses, arts, waves, endless |
-| `js/render.js` | Field, sprite, range-ring, coverage-highlight and FX renderer |
-| `js/ui.js` | HUD sync, dock, selection panel, wave preview, manual tabs, bestiary, hotkeys, main loop |
-| `assets/title.png` | Opening artwork (1448×1086) |
-| `assets/banner.png` | Key-art banner (1280×640) |
-| `assets/fonts.css`, `assets/fonts/` | Embedded `Press Start 2P` and `Silkscreen` |
-| `tools/banner.html` | Procedural banner generator (dev tool, not needed to play) |
+- `index.html`: page and canvas
+- `styles.css`: page layout and canvas sizing
+- `js/game.js`: game logic, rendering, input, and audio
+- `js/drift_art.js`: native pixel sprite kit (takes priority over the flat-shape fallbacks in `game.js`)
+- `js/drift_bg.js`: native pixel circuit backdrops, drawn 1:1 during a race (falls back to `assets/scenes.webp` if missing)
+- `assets/`: fonts and images (`cover.webp`, `scenes.webp`, `faces.webp`, `font-title.woff2`, `font-small.woff2`)
+- `tools/sprites.html`: sprite sheet preview (open it through the local server, e.g. `http://localhost:8000/tools/sprites.html`)
+- `tools/backdrops.html`: all 12 circuit backdrops at 2× (`http://localhost:8000/tools/backdrops.html`)
 
-## Development notes
+## Pixel art
 
-- No dependencies or build tools. After editing any script, run `node --check js/*.js` (or check each file) to catch syntax errors.
-- See `index.html` for script loading order. Terrain footprints and routes live in `js/data.js`, and `js/world.js` paints each background.
-- A debug handle `window.__SV` exposes the game instance and helpers (`SV`, `game`, `startRun`, `snapshot`, …) for console testing.
-- All characters, orders, foes and names are original to this project.
+The sprites in `js/drift_art.js` follow the studio's Spirit Vanguard rules: deep ink outlines, grouped flat shading, stepped highlights and two-frame idle motion. Each sprite is authored pixel-by-pixel on a small `Pix` grid, outlined per layer, then cached as a canvas and drawn with image smoothing off.
+
+- **Racers**: eight drivers, two frames each, 104×88 frames drawn at half size; garage skins (Gold / Ice paint) recolour the chassis and sleeves.
+- **Props**: coin (4-frame spin), item box (2 frames), traffic cone, ramp / CUT ramp, boost pad (2 frames).
+- **Scenery**: lantern, course pennant, and one roadside landmark per circuit — sakura tree, amber pine, harbour lighthouse, bamboo, lantern-village pagoda, cloudtop tree, crystal spire, and so on.
+- **Boost flames**: separate overlay anchored to the kart's ground line.
+- **Circuit backdrops**: `js/drift_bg.js` paints a bespoke 480×120 scene for each of the twelve circuits — Petal Pass dawn, Amber Ridge sunset, Moon Harbor night, Bamboo Bend karst mist, Lantern Village roofs, Cloudtop Gardens isles, Magma Motorway volcano, Sunset Canyon mesas, Thunder Temple storm, Neon District skyline, Phantom Circuit ruins and Starlight Summit aurora. Each scene is three cached canvases: a static dithered sky and two seamless 512px parallax strips (far hills at 0.34× `turn`, mid landmarks at 0.70× `turn`), blitted with image smoothing off and no scaling, so the backdrop stays as crisp as the sprites. Course palettes come from the `courses` table in `game.js`.
+
+Each cached sprite / backdrop canvas gets one full `getImageData` readback right after it is painted (`spriteCanvas` in `drift_art.js`, `canvasOf` in `drift_bg.js`). Without it Chromium leaves the small canvas GPU-backed, and every `drawImage` that uses it as a source pays a synchronous GPU round-trip (~0.5 ms per sprite, ~20 ms per frame in a race); the readback moves it to CPU memory and the blits become effectively free.
+
+Run `node --check js/drift_art.js`, `node --check js/drift_bg.js` and `node --check js/game.js` after editing, and reload `tools/sprites.html` / `tools/backdrops.html` to review the art before a race.
+
+## Credits
+
+Pixel font: Press Start 2P, Copyright 2012 The Press Start 2P Project Authors, licensed under the SIL Open Font License 1.1.

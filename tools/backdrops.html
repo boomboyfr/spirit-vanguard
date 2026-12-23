@@ -1,0 +1,46 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Drift Den — Circuit Backdrops</title>
+<style>
+  body { margin: 0; background: #0c1024; color: #f4efe2; font: 12px monospace; padding: 16px; }
+  h1 { font-size: 14px; color: #ffd166; margin: 0 0 12px; }
+  #grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  figure { margin: 0; }
+  canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 1px solid #2c3f66; }
+  figcaption { padding: 4px 0; color: #93a8c8; }
+</style>
+<h1>DRIFT DEN · CIRCUIT BACKDROPS · 2× PIXEL PREVIEW</h1>
+<div id="grid"></div>
+<script src="../js/drift_art.js"></script>
+<script src="../js/drift_bg.js"></script>
+<script>
+  /* Same course palettes as js/game.js. */
+  const courses = [
+    ['Petal Pass','#4034aa','#ff80a2','#ffca83','#503c9d','#a53683','#ff6fab','#ffb5cd','#22677d','#265976',420,1],
+    ['Amber Ridge','#ae306f','#ff794b','#ffe795','#913559','#a32b3d','#ff6832','#ffca49','#a04b4b','#833e50',460,1.18],
+    ['Moon Harbor','#090e49','#5940bd','#ee78ce','#262872','#093975','#1387a5','#55f2dc','#163469','#1e417b',500,1.33]
+  ];
+  for (const [name, base, a, b, g, h, u, len, d] of [
+    ['Bamboo Bend',0,'#186290','#64dfc4','#103f46','#2ba65f','#a1ed64',440,1.04],
+    ['Lantern Village',0,'#301252','#ec4574','#932448','#fd6124','#ffdd67',470,1.1],
+    ['Cloudtop Gardens',0,'#4280dc','#ffb5ea','#886cd2','#edbcff','#fffaf1',465,1.15],
+    ['Magma Motorway',1,'#350c45','#f42b2e','#752247','#ff491c','#ffee49',460,1.19],
+    ['Sunset Canyon',1,'#693097','#f08740','#6f214e','#be4831','#ffb961',490,1.23],
+    ['Thunder Temple',1,'#130d49','#5a69c7','#21295f','#6744c6','#e28ffd',510,1.24],
+    ['Neon District',2,'#121447','#ff35c9','#33125e','#e92eed','#52ffff',495,1.28],
+    ['Phantom Circuit',2,'#080829','#2c967f','#16294d','#1ab48e','#aaffd5',520,1.33],
+    ['Starlight Summit',2,'#25165c','#945dff','#231454','#8333c3','#ffe589',550,1.38]
+  ]) {
+    const q = [name, a, b, u, g, g, h, u, g, g, len, d]; q[9] = g.replace(/.$/, 'f'); courses.push(q);
+  }
+  const grid = document.getElementById('grid');
+  courses.forEach((tr, i) => {
+    const fig = document.createElement('figure');
+    const cv = document.createElement('canvas'); cv.width = 960; cv.height = 220;
+    const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.setTransform(2, 0, 0, 2, 0, 0);
+    x.fillStyle = tr[1]; x.fillRect(0, 0, 480, 112);
+    DD.bgDraw(x, i, tr, (i * 37) % 180, 100);
+    const cap = document.createElement('figcaption'); cap.textContent = (i + ' · ' + tr[0]).toUpperCase();
+    fig.append(cv, cap); grid.append(fig);
+  });
+</script>
