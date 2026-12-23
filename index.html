@@ -1,210 +1,365 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Drift Den • Lantern Cup</title>
-<meta name="description" content="Drift Den: a pixel-art kart racer with drifts, boosts and rival racers across four cups.">
-<meta name="theme-color" content="#111a2d">
-<meta property="og:title" content="Drift Den • Lantern Cup">
-<meta property="og:description" content="A pixel-art kart racer with drifts, boosts and rival racers.">
-<meta property="og:image" content="assets/icon-512.png">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
-<link rel="apple-touch-icon" href="assets/icon-192.png">
-<link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spirit Vanguard — Rift of the Oni King</title>
+  <meta name="description" content="Spirit Vanguard: Rift of the Oni King — a hand-crafted pixel-art tower defense. Six orders, fifteen waves, endless rift.">
+  <meta property="og:title" content="Spirit Vanguard — Rift of the Oni King">
+  <meta property="og:description" content="Six orders. Fifteen waves. One rift to seal. A hand-crafted pixel-art tower defense.">
+  <meta property="og:image" content="assets/banner.png">
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="styles.css?v=20">
 </head>
 <body>
-<canvas id="v" width="960" height="540" tabindex="0" aria-label="Drift Den. Enter to start, arrows to steer, space to drift, X for item, P to pause, M for sound."></canvas>
-<script src="js/drift_art.js"></script>
-<script src="js/drift_bg.js"></script>
+<button type="button" id="titleScreen" aria-label="Spirit Vanguard — Rift of the Oni King. Open main menu">
+  <span class="title-art">
+    <img width="1448" height="1086" src="assets/title.png" fetchpriority="high" alt="Spirit Vanguard — Rift of the Oni King" draggable="false">
+    <span class="title-prompt">▶ PRESS START</span>
+  </span>
+</button>
+<div id="stage" class="menu-mode" inert>
+
+  <!-- ======================= TOP HUD ======================= -->
+  <header id="hud">
+    <div class="hud-brand">
+      <canvas id="crest" class="px" width="22" height="22"></canvas>
+      <div class="brand-text">
+        <div class="brand-title">SPIRIT VANGUARD</div>
+        <div class="brand-sub">RIFT OF THE ONI KING</div>
+      </div>
+    </div>
+    <div class="hud-stats">
+      <button class="stat stat-btn" id="statWave" type="button" title="Wave preview — scout the next wave (V)" aria-keyshortcuts="v"><span class="stat-k">WAVE</span><span class="stat-v" id="hudWave">0/15</span><span class="stat-cue" aria-hidden="true"></span></button>
+      <div class="stat" id="statLives" title="Village lives — every foe that reaches the torii gate costs lives."><canvas id="icoHeart" class="ico" width="16" height="14"></canvas><span class="stat-v" id="hudLives">15</span></div>
+      <div class="stat" id="statGold" title="Gold — earned from kills and wave clears."><canvas id="icoCoin" class="ico" width="14" height="14"></canvas><span class="stat-v gold" id="hudGold">220</span></div>
+    </div>
+    <div class="spirit-wrap" id="spiritWrap" title="Spirit — fuels Spirit Arts. Regenerates over time and surges with every kill.">
+      <canvas id="icoSpirit" class="ico" width="14" height="17"></canvas>
+      <div class="spirit-main">
+        <div class="spirit-top"><span class="stat-k">SPIRIT</span><span id="hudSpiritTxt">30 / 100</span></div>
+        <div class="spirit-bar"><div id="hudSpiritFill"></div><div class="spirit-ticks"></div></div>
+      </div>
+    </div>
+    <button id="btnNext" title="Call the next wave early for bonus gold (Space)">
+      <span class="n-top" id="nextLabel">NEXT</span>
+      <span class="n-val" id="nextVal">0:24</span>
+    </button>
+    <div class="hud-btns">
+      <button class="hbtn wide" id="btnSpeed" title="Game speed (F)">1×</button>
+      <button class="hbtn" id="btnPause" title="Pause (P / Esc)">II</button>
+      <button class="hbtn" id="btnHelp" title="Field manual">?</button>
+      <button class="hbtn toggle on" id="btnMusic" title="Toggle music">MUS</button>
+      <button class="hbtn toggle on" id="btnSound" title="Toggle sound effects (M mutes all)">SFX</button>
+      <button class="hbtn fullscreen" type="button" aria-keyshortcuts="g"></button>
+    </div>
+  </header>
+
+  <!-- ======================= BATTLEFIELD ======================= -->
+  <canvas id="game" width="1920" height="840"></canvas>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ======================= WAVE PREVIEW (V / click WAVE) ======================= -->
+  <div id="wavePreview" class="hidden" role="dialog" aria-label="Wave preview">
+    <div class="wp-head">
+      <div class="wp-title-wrap">
+        <div class="wp-kicker" id="wpKicker">WAVE 1 PREVIEW</div>
+        <div class="wp-title" id="wpTitle">—</div>
+      </div>
+      <button class="wp-close" id="wpClose" type="button" title="Close wave preview (Esc / V)" aria-label="Close wave preview">✕</button>
+    </div>
+    <div class="wp-sub" id="wpSub"></div>
+    <div class="wp-list" id="wpList"></div>
+    <div class="wp-foot" id="wpFoot"></div>
+  </div>
+
+  <!-- ======================= BOTTOM DOCK ======================= -->
+  <footer id="dock">
+    <div class="dock-group" id="buildRow"></div>
+    <div id="selPanel"></div>
+    <div class="dock-group" id="artRow"></div>
+  </footer>
+
+  <!-- ======================= MAIN MENU ======================= -->
+  <section class="overlay" id="menu">
+    <div class="menu-wrap">
+      <div class="menu-left">
+        <div class="eyebrow"><span class="dot"></span>FOUR BATTLEFIELDS · FIFTEEN WAVES</div>
+        <div class="logo-lockup">
+          <canvas id="logoCrest" class="logo-crest" width="384" height="384" aria-hidden="true"></canvas>
+          <div class="logo-copy">
+            <h1 class="logo"><span class="logo-top">SPIRIT</span><span class="logo-bot">VANGUARD</span></h1>
+            <div class="logo-sub">— RIFT OF THE ONI KING —</div>
+          </div>
+        </div>
+        <div class="diff-head map-head">CHOOSE YOUR MAP</div>
+        <div class="map-row" id="mapRow" role="group" aria-label="Battlefield"></div>
+        <div class="map-hint" id="mapHint" aria-live="polite"></div>
+        <div class="diff-head">CHOOSE YOUR TRIAL</div>
+        <div class="diff-row" id="diffRow"></div>
+        <div class="diff-desc" id="diffDesc"></div>
+        <div class="menu-actions">
+          <button id="btnStart" class="btn btn-primary btn-lg">START DEFENSE</button>
+          <button id="btnHowto" class="btn">FIELD MANUAL</button>
+          <button class="hbtn fullscreen" type="button" aria-keyshortcuts="g"></button>
+        </div>
+        <div class="best-line" id="bestLine"></div>
+        <div class="menu-tools">
+          <button id="openJournal" class="btn" title="View stars and equip a starting charm">CHARMS</button>
+          <button id="openOptions" class="btn">SETTINGS</button>
+          <button class="btn" id="backTitle">TITLE SCREEN</button>
+        </div>
+      </div>
+      <div class="menu-right">
+        <div class="roster-head">THE SIX ORDERS</div>
+        <div id="roster"></div>
+        <div class="menu-foot"><b>1–6</b> build · <b>Q W E R</b> arts · <b>G</b> fullscreen<br><b>Space</b> call wave · <b>F</b> speed · <b>V</b> preview · <b>P</b> pause</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= FIELD MANUAL ======================= -->
+  <section class="overlay hidden" id="howto">
+    <div class="panel manual-panel">
+      <div class="manual-head">
+        <h2 class="panel-title">FIELD MANUAL</h2>
+        <div class="mh-sub">SPIRIT VANGUARD · RIFT OF THE ONI KING</div>
+        <button class="btn" id="btnManualClose">CLOSE (ESC)</button>
+      </div>
+      <div class="manual-tabs" role="tablist" aria-label="Field manual sections">
+        <button class="mtab active" data-page="basics" type="button" role="tab" aria-selected="true">HOW TO PLAY</button>
+        <button class="mtab" data-page="orders" type="button" role="tab" aria-selected="false">THE SIX ORDERS</button>
+        <button class="mtab" data-page="arts" type="button" role="tab" aria-selected="false">SPIRIT ARTS</button>
+        <button class="mtab" data-page="bestiary" type="button" role="tab" aria-selected="false">BESTIARY</button>
+      </div>
+      <div class="manual-body">
+        <div class="manual-page active" data-page="basics">
+          <div class="mp-basics">
+            <div class="mp-col">
+              <div class="m-h">THE NIGHT OF THE RIFT</div>
+              <p>Pick a battlefield and trial before you start. Oni enter from the left. Build on open ground beside the road and stop them before they reach the <b>torii gate</b> on the far right. Every escapee costs lives — at zero, the village falls.</p>
+              <p>Survive <b>15 waves</b> to win. Bosses arrive on waves <em>5, 10 and 15</em>; victory unlocks the <b>Endless Rift</b>.</p>
+              <div class="m-h">GOLD &amp; SPIRIT</div>
+              <p>Kills and wave clears pay <b>gold</b>; calling a wave early pays up to <b>+10 bonus gold</b>. At Rank 3, choose one of two paths. The battle pauses while you decide. <em>Spirit</em> refills over time and with every kill — spend it on Spirit Arts.</p>
+              <div class="m-h">FIELD NOTES</div>
+              <p><b>Phys</b> damage is cut by armor; <b>spirit</b> damage by spirit resistance. Burn, marks and Spirit Arts ignore both. Lantern Monks heal allies — drop them first. Hex Slimes split into two Ash Mites.</p>
+              <p>Build where the road doubles back so towers cover two lanes. Right-click or <em>Esc</em> cancels an armed mode.</p>
+            </div>
+            <div class="mp-col">
+              <div class="m-h">CONTROLS</div>
+              <div class="m-keys">
+                <div class="ks"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd><kbd>5</kbd><kbd>6</kbd></div><div>Pick an order, then click open ground to build.</div>
+                <div class="ks"><kbd>Click</kbd></div><div>Select a tower or cast an armed Spirit Art.</div>
+                <div class="ks"><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd></div><div>Arm a Spirit Art, then click the road.</div>
+                <div class="ks"><kbd>U</kbd></div><div>Upgrade the selected tower. At Rank 3, press 1 or 2 to choose a path.</div>
+                <div class="ks"><kbd>X</kbd></div><div>Sell the selected tower for a 70% refund.</div>
+                <div class="ks"><kbd>T</kbd></div><div>Cycle targeting: First / Strong / Near.</div>
+                <div class="ks"><kbd>Space</kbd></div><div>Call the next wave early for bonus gold.</div>
+                <div class="ks"><kbd>F</kbd></div><div>Cycle game speed: 1× / 2× / 3×.</div>
+                <div class="ks"><kbd>P</kbd><kbd>Esc</kbd></div><div>Pause the battle, or cancel the armed mode.</div>
+                <div class="ks"><kbd>V</kbd></div><div>Scout the next wave (or click WAVE in the HUD).</div>
+                <div class="ks"><kbd>M</kbd></div><div>Mute or unmute all audio.</div>
+                <div class="ks"><kbd>?</kbd></div><div>Reopen this Field Manual from the HUD.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="manual-page" data-page="orders">
+          <div class="mp-orders">
+            <div class="m-order">
+              <canvas data-portrait="kaze" width="36" height="44"></canvas>
+              <div><div class="mo-name" style="color:#9ffcf1">KAZE · GALE ORDER <span>60g</span></div>
+              <div class="mo-desc">Rin's shuriken fan out to <b>extra targets</b> at higher ranks. Cheap swarm — physical damage is blunted by armor.</div></div>
+            </div>
+            <div class="m-order">
+              <canvas data-portrait="ember" width="36" height="44"></canvas>
+              <div><div class="mo-name" style="color:#ffc09a">EMBER · EMBER ORDER <span>90g</span></div>
+              <div class="mo-desc">Hana's cone slash hits several foes. Ranks add <b>burn</b>; Rank 3 adds a 360° spin every 5th slash. Physical damage.</div></div>
+            </div>
+            <div class="m-order">
+              <canvas data-portrait="hex" width="36" height="44"></canvas>
+              <div><div class="mo-name" style="color:#dcc0ff">HEX · VEIL ORDER <span>105g</span></div>
+              <div class="mo-desc">Sora's homing orb splashes and <b>slows</b>. Rank 3 marks foes for <b>+20% damage</b>. Spirit damage.</div></div>
+            </div>
+            <div class="m-order">
+              <canvas data-portrait="star" width="36" height="44"></canvas>
+              <div><div class="mo-name" style="color:#ffe9a8">STAR · NOVA ORDER <span>135g</span></div>
+              <div class="mo-desc">Kaio's long-range ki bolt. Every 4th / 5th shot fires a piercing <b>Supernova beam</b>. Spirit damage.</div></div>
+            </div>
+            <div class="m-order">
+              <canvas data-portrait="storm" width="36" height="44"></canvas>
+              <div><div class="mo-name" style="color:#ffe98a">STORM · THUNDER ORDER <span>120g</span></div>
+              <div class="mo-desc">Raiga's bolts leap to nearby foes, weakening per jump. Ranks 2–3 add a brief <b>stun</b>. Spirit damage.</div></div>
+            </div>
+            <div class="m-order">
+              <canvas data-portrait="shrine" width="36" height="44"></canvas>
+              <div><div class="mo-name" style="color:#ffb8d2">SHRINE · SHRINE ORDER <span>85g</span></div>
+              <div class="mo-desc">Never attacks. Miyu's aura grants nearby orders <b>+15% / +22% / +30% damage</b>; only the strongest aura applies.</div></div>
+            </div>
+            <div class="mp-span">
+              <div class="m-h">FIELD NOTES</div>
+              <p><b>Phys</b> damage is cut by armor; <b>spirit</b> damage by spirit resistance. Burn, marks and Spirit Arts ignore both. Lantern Monks heal allies — drop them first. Hex Slimes split into two Ash Mites. Build where the road doubles back so towers cover two lanes.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="manual-page" data-page="arts">
+          <div class="mp-arts">
+            <div class="mp-col">
+              <div class="m-h">SPIRIT ARTS · Q W E R</div>
+              <div class="m-art"><canvas data-art="gale" width="36" height="36"></canvas><div>
+                <div class="mo-name" style="color:#9ffcf1">Q · CLONE CYCLONE <span>35 SPIRIT</span></div>
+                <div class="mo-desc">Radius 42 · 4s vortex: <b>8 + 2.2×wave</b> damage every 0.35s and a <b>45% slow</b>.</div></div></div>
+              <div class="m-art"><canvas data-art="ember" width="36" height="36"></canvas><div>
+                <div class="mo-name" style="color:#ffc09a">W · RISING SUN <span>40 SPIRIT</span></div>
+                <div class="mo-desc">Radius 40 · blast for <b>75 + 18×wave</b>, burn for <b>15 + 4.5×wave</b>/s over 4s, then a scorch pool for 3.5s.</div></div></div>
+              <div class="m-art"><canvas data-art="hex" width="36" height="36"></canvas><div>
+                <div class="mo-name" style="color:#dcc0ff">E · ECLIPSE DOMAIN <span>45 SPIRIT</span></div>
+                <div class="mo-desc">Radius 48 · burst for <b>30 + 8×wave</b> and a <b>1.3s stun</b>, then 5s of damage every 0.5s with a <b>55% slow</b>.</div></div></div>
+              <div class="m-art"><canvas data-art="star" width="36" height="36"></canvas><div>
+                <div class="mo-name" style="color:#ffe9a8">R · NOVA LANCE <span>55 SPIRIT</span></div>
+                <div class="mo-desc">Radius 42 · colossal pillar for <b>180 + 46×wave</b> damage and a <b>1.8s stun</b>.</div></div></div>
+              <p class="mp-note">Arts deal true damage — armor and spirit resistance never reduce them. Save Nova Lance for bosses or dense packs.</p>
+            </div>
+            <div class="mp-col">
+              <div class="m-h">CHANNELING SPIRIT</div>
+              <p>You start with 30 Spirit. It refills slowly, gains <b>+1.8 per kill</b>, and fills completely when a boss falls. Arm an art with <b>Q–R</b> or the dock, hover the road to preview its radius, then click to cast.</p>
+              <p>Arts deal true damage — armor and spirit resist never reduce them. Each art scales with the <b>current wave number</b>.</p>
+              <div class="m-h">STATUS EFFECTS</div>
+              <div class="mp-status">
+                <div><b style="color:#ffb347">BURN</b><span>Damage over time from Ember. Ignores armor and spirit resist; the strongest burn wins.</span></div>
+                <div><b style="color:#c9a8ff">MARK</b><span>Rank 3 Hex brands foes for 2.5s: every source deals <b>+20%</b> damage to them.</span></div>
+                <div><b style="color:#8ffcf0">SLOW</b><span>Cuts movement speed; slows never stack. Bosses shrug off 50–60% of it.</span></div>
+                <div><b style="color:#ffe066">STUN</b><span>Halts movement and attacks. Bosses only suffer 40% of any stun.</span></div>
+              </div>
+              <div class="m-h">FIELD TIPS</div>
+              <p>Save Nova Lance for bosses or dense packs. Clone Cyclone and Eclipse Domain buy time on long corners.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="manual-page" data-page="bestiary">
+          <div class="mp-bestiary">
+            <div class="mp-b-head">
+              <div class="m-h">RIFT FOES</div>
+              <div class="mp-b-note">Base stats · HP grows every wave and scales with the chosen trial</div>
+            </div>
+            <div class="foe-grid" id="foeList"></div>
+            <div class="foe-legend">
+              <span><b>HP</b> health</span><span><b>SPD</b> speed</span><span><b>GOLD</b> base bounty</span><span><b>LEAK</b> lives lost at the gate</span><span><b>ARM</b> flat physical cut</span><span><b>RES</b> spirit damage reduction</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="manual-foot">
+        <span class="mf-hint">TIP: Rank 3 towers and well-timed Spirit Arts turn boss waves.</span>
+        <button class="btn" id="btnManualClose2">GOT IT</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="pathPicker" class="overlay extra hidden" role="dialog" aria-modal="true" aria-labelledby="pathTitle">
+    <div class="panel choice-panel">
+      <div class="eyebrow" id="pathLabel"></div>
+      <h2 class="panel-title" id="pathTitle">CHOOSE A PATH</h2>
+      <div class="path-cards" id="pathCards"></div>
+      <p class="panel-sub">Both paths include the base Rank 3 upgrade. Choose once per tower.</p>
+      <button type="button" class="btn" id="pathCancel">BACK · ESC</button>
+    </div>
+  </section>
+
+  <section id="options" class="overlay extra hidden" role="dialog" aria-modal="true" aria-labelledby="optionsTitle">
+    <div class="panel options-panel">
+      <h2 class="panel-title" id="optionsTitle">SETTINGS</h2>
+      <label>Music <input type="range" min="0" max="100" id="musicLevel"><output for="musicLevel"></output></label>
+      <label>Effects <input type="range" min="0" max="100" id="effectLevel"><output for="effectLevel"></output></label>
+      <label>Screen shake <input type="checkbox" id="shake"></label>
+      <label>Particles and shatter effects <input type="checkbox" id="particles"></label>
+      <label>Short wave breaks · 4s instead of 16s <input type="checkbox" id="quick"></label>
+      <p class="pause-hint">Short breaks start after the next wave clear. Call early for up to 2 bonus gold in this mode.</p>
+      <button class="btn btn-primary" id="optionsDone">DONE</button>
+    </div>
+  </section>
+
+  <section id="journal" class="overlay extra hidden" role="dialog" aria-modal="true" aria-labelledby="journalTitle">
+    <div class="panel options-panel">
+      <h2 class="panel-title" id="journalTitle">SPIRIT CHARMS</h2>
+      <p id="starTotal"></p>
+      <p>Earn one star for winning, two with at least half your lives, or three with no leaks. Your best rating counts on each map and trial.</p>
+      <div id="charmCards"></div>
+      <p>Equip one charm for the next defense. You can change it between runs.</p>
+      <button class="btn btn-primary" id="journalDone">DONE</button>
+    </div>
+  </section>
+
+
+  <!-- ======================= PAUSE ======================= -->
+  <section class="overlay hidden" id="pause">
+    <div class="panel pause-panel">
+      <h2 class="panel-title">PAUSED</h2>
+      <p class="panel-sub" id="pauseSub">Wave 1 · The battle holds its breath.</p>
+      <div class="pause-stack">
+        <button class="btn btn-primary" id="btnResume">RESUME</button>
+        <button class="btn" id="pauseOptions">SETTINGS</button>
+        <button class="btn" id="btnRestart">RESTART RUN</button>
+        <button class="btn" id="btnPauseHelp">FIELD MANUAL</button>
+        <button class="btn btn-rose" id="btnQuit">QUIT TO MENU</button>
+        <div class="pause-toggles">
+          <button class="btn" id="btnPMusic">MUSIC: ON</button>
+          <button class="btn" id="btnPSound">SOUND: ON</button>
+        </div>
+      </div>
+      <div class="pause-hint">P / ESC / SPACE resume · M mute all</div>
+    </div>
+  </section>
+
+  <!-- ======================= RESULT ======================= -->
+  <section class="overlay hidden" id="result">
+    <div class="panel result-panel" id="resultPanel">
+      <div class="res-kicker" id="resKicker">VICTORY</div>
+      <h2 class="res-title" id="resTitle">THE RIFT IS SEALED</h2>
+      <div id="resStars"></div>
+      <div class="res-sub" id="resSub"></div>
+      <div class="score-box">
+        <span class="sc-label">SCORE</span>
+        <span class="sc-val" id="resScore">0</span>
+        <span id="resBadge"></span>
+      </div>
+      <div class="res-grid" id="resGrid"></div>
+      <div id="leader"></div>
+      <div class="result-actions">
+        <button class="btn btn-primary" id="btnEndless">CONTINUE ENDLESS</button>
+        <button class="btn" id="btnAgain">PLAY AGAIN</button>
+        <button class="btn" id="btnResultMenu">MAIN MENU</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+<dialog id="screenHelp" aria-labelledby="screenTitle">
+  <h2 id="screenTitle">Fullscreen unavailable</h2>
+  <p id="screenMessage"></p>
+  <a id="openGame" class="btn btn-primary" target="_blank" rel="noopener">OPEN GAME IN NEW TAB</a>
+  <button class="btn" type="button" id="closeScreenHelp">CLOSE</button>
+</dialog>
+<noscript><div class="noscript">Spirit Vanguard needs JavaScript enabled to run.</div></noscript>
+
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/pixel_kit.js"></script>
+<script src="js/art_towers_a.js"></script>
+<script src="js/art_towers_b.js"></script>
+<script src="js/art_foes_a.js"></script>
+<script src="js/art_foes_b.js"></script>
+<script src="js/art_foes_c.js"></script>
+<script src="js/art_foes_d.js"></script>
+<script src="js/art_bosses.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/world.js"></script>
 <script src="js/game.js"></script>
-<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+<script src="js/render.js"></script>
+<script src="js/ui.js?v=20"></script>
 </body>
 </html>
-<!--Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
-
-This Font Software is licensed under the SIL Open Font License, Version 1.1.
-This license is copied below, and is also available with a FAQ at:
-http://scripts.sil.org/OFL
-
-
------------------------------------------------------------
-SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
------------------------------------------------------------
-
-PREAMBLE
-The goals of the Open Font License (OFL) are to stimulate worldwide
-development of collaborative font projects, to support the font creation
-efforts of academic and linguistic communities, and to provide a free and
-open framework in which fonts may be shared and improved in partnership
-with others.
-
-The OFL allows the licensed fonts to be used, studied, modified and
-redistributed freely as long as they are not sold by themselves. The
-fonts, including any derivative works, can be bundled, embedded, 
-redistributed and/or sold with any software provided that any reserved
-names are not used by derivative works. The fonts and derivatives,
-however, cannot be released under any other type of license. The
-requirement for fonts to remain under this license does not apply
-to any document created using the fonts or their derivatives.
-
-DEFINITIONS
-"Font Software" refers to the set of files released by the Copyright
-Holder(s) under this license and clearly marked as such. This may
-include source files, build scripts and documentation.
-
-"Reserved Font Name" refers to any names specified as such after the
-copyright statement(s).
-
-"Original Version" refers to the collection of Font Software components as
-distributed by the Copyright Holder(s).
-
-"Modified Version" refers to any derivative made by adding to, deleting,
-or substituting -- in part or in whole -- any of the components of the
-Original Version, by changing formats or by porting the Font Software to a
-new environment.
-
-"Author" refers to any designer, engineer, programmer, technical
-writer or other person who contributed to the Font Software.
-
-PERMISSION & CONDITIONS
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of the Font Software, to use, study, copy, merge, embed, modify,
-redistribute, and sell modified and unmodified copies of the Font
-Software, subject to the following conditions:
-
-1) Neither the Font Software nor any of its individual components,
-in Original or Modified Versions, may be sold by itself.
-
-2) Original or Modified Versions of the Font Software may be bundled,
-redistributed and/or sold with any software, provided that each copy
-contains the above copyright notice and this license. These can be
-included either as stand-alone text files, human-readable headers or
-in the appropriate machine-readable metadata fields within text or
-binary files as long as those fields can be easily viewed by the user.
-
-3) No Modified Version of the Font Software may use the Reserved Font
-Name(s) unless explicit written permission is granted by the corresponding
-Copyright Holder. This restriction only applies to the primary font name as
-presented to the users.
-
-4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
-Software shall not be used to promote, endorse or advertise any
-Modified Version, except to acknowledge the contribution(s) of the
-Copyright Holder(s) and the Author(s) or with their explicit written
-permission.
-
-5) The Font Software, modified or unmodified, in part or in whole,
-must be distributed entirely under this license, and must not be
-distributed under any other license. The requirement for fonts to
-remain under this license does not apply to any document created
-using the Font Software.
-
-TERMINATION
-This license becomes null and void if any of the above conditions are
-not met.
-
-DISCLAIMER
-THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
-OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
-COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
-INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
-DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
-FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
-OTHER DEALINGS IN THE FONT SOFTWARE.--><!--Copyright 2001 The Silkscreen Project Authors (https://github.com/googlefonts/silkscreen)
-
-This Font Software is licensed under the SIL Open Font License, Version 1.1.
-This license is copied below, and is also available with a FAQ at:
-https://scripts.sil.org/OFL
-
-
------------------------------------------------------------
-SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
------------------------------------------------------------
-
-PREAMBLE
-The goals of the Open Font License (OFL) are to stimulate worldwide
-development of collaborative font projects, to support the font creation
-efforts of academic and linguistic communities, and to provide a free and
-open framework in which fonts may be shared and improved in partnership
-with others.
-
-The OFL allows the licensed fonts to be used, studied, modified and
-redistributed freely as long as they are not sold by themselves. The
-fonts, including any derivative works, can be bundled, embedded, 
-redistributed and/or sold with any software provided that any reserved
-names are not used by derivative works. The fonts and derivatives,
-however, cannot be released under any other type of license. The
-requirement for fonts to remain under this license does not apply
-to any document created using the fonts or their derivatives.
-
-DEFINITIONS
-"Font Software" refers to the set of files released by the Copyright
-Holder(s) under this license and clearly marked as such. This may
-include source files, build scripts and documentation.
-
-"Reserved Font Name" refers to any names specified as such after the
-copyright statement(s).
-
-"Original Version" refers to the collection of Font Software components as
-distributed by the Copyright Holder(s).
-
-"Modified Version" refers to any derivative made by adding to, deleting,
-or substituting -- in part or in whole -- any of the components of the
-Original Version, by changing formats or by porting the Font Software to a
-new environment.
-
-"Author" refers to any designer, engineer, programmer, technical
-writer or other person who contributed to the Font Software.
-
-PERMISSION & CONDITIONS
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of the Font Software, to use, study, copy, merge, embed, modify,
-redistribute, and sell modified and unmodified copies of the Font
-Software, subject to the following conditions:
-
-1) Neither the Font Software nor any of its individual components,
-in Original or Modified Versions, may be sold by itself.
-
-2) Original or Modified Versions of the Font Software may be bundled,
-redistributed and/or sold with any software, provided that each copy
-contains the above copyright notice and this license. These can be
-included either as stand-alone text files, human-readable headers or
-in the appropriate machine-readable metadata fields within text or
-binary files as long as those fields can be easily viewed by the user.
-
-3) No Modified Version of the Font Software may use the Reserved Font
-Name(s) unless explicit written permission is granted by the corresponding
-Copyright Holder. This restriction only applies to the primary font name as
-presented to the users.
-
-4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
-Software shall not be used to promote, endorse or advertise any
-Modified Version, except to acknowledge the contribution(s) of the
-Copyright Holder(s) and the Author(s) or with their explicit written
-permission.
-
-5) The Font Software, modified or unmodified, in part or in whole,
-must be distributed entirely under this license, and must not be
-distributed under any other license. The requirement for fonts to
-remain under this license does not apply to any document created
-using the Font Software.
-
-TERMINATION
-This license becomes null and void if any of the above conditions are
-not met.
-
-DISCLAIMER
-THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
-OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
-COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
-INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
-DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
-FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
-OTHER DEALINGS IN THE FONT SOFTWARE.
--->

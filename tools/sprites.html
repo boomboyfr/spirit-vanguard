@@ -1,87 +1,59 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Drift Den • Sprite Workshop</title>
+<html><head><meta charset="utf-8"><title>Sprite viewer</title>
 <style>
-  html,body{margin:0;background:#111a2d;color:#f4efe2;font:12px/1.4 monospace}
-  main{padding:18px 22px 40px;max-width:1320px;margin:auto}
-  h1{font-size:16px;letter-spacing:.12em;color:#ffd166;margin:0 0 2px}
-  h2{font-size:12px;letter-spacing:.1em;color:#55f2dc;margin:26px 0 8px;border-bottom:1px solid #2c3f66;padding-bottom:5px}
-  p{margin:0 0 10px;color:#93a8c8}
-  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-  .cell{background:#0c1322;border:1px solid #2c3f66;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px}
-  .cell canvas{image-rendering:pixelated;width:100%;height:auto;aspect-ratio:312/264;max-width:312px}
-  .cell.dark canvas{background:#0c1322}
-  .cell.mid canvas{background:#18264a}
-  .cell.light canvas{background:#4034aa}
-  .cell span{font-size:11px;color:#93a8c8;letter-spacing:.08em}
-  .row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
-  .field canvas{image-rendering:pixelated;display:block}
-  .field span{display:block;margin-top:4px;font-size:10px;color:#93a8c8}
-</style>
-</head>
-<body>
-<main>
-  <h1>DRIFT DEN · SPRITE WORKSHOP</h1>
-  <p>Native HD pixel frames, 2 px ink outlines, grouped flat shading. Sheets are 104 × 88 frames shown at 3× with nearest-neighbour scaling.</p>
-  <h2>RACERS · FRAME A</h2>
-  <div id="sheet" class="grid"></div>
-  <h2>RACERS · FRAME B</h2>
-  <div id="sheet2" class="grid"></div>
-  <h2>FIELD SIZE · 1× AND HERO 1.42×</h2>
-  <div id="field" class="row"></div>
-  <h2>GARAGE SKINS · GOLD AND ICE PAINT</h2>
-  <div id="skins" class="row"></div>
-  <h2>PROPS &amp; SCENERY</h2>
-  <div id="props" class="row"></div>
-</main>
-<script src="../js/drift_art.js"></script>
+  body { margin: 0; background: #3c4a44; color: #dfe8ff; font: 12px monospace; padding: 10px; }
+  h2 { margin: 10px 0 5px; color: #ffd166; font-size: 13px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+  .cell { background: #4f6b5c; padding: 5px; text-align: center; }
+  .cell.dark { background: #1a2233; }
+  canvas { display: block; image-rendering: pixelated; }
+  .lbl { margin-top: 3px; color: #e8f0ff; font-size: 11px; }
+  body.sil canvas { filter: brightness(0); }
+  body.gray canvas { filter: grayscale(1); }
+</style></head><body>
+<div id="out"></div>
+<script src="../js/data.js"></script>
+<script src="../js/sprites.js"></script>
+<script src="../js/pixel_kit.js"></script>
+<script src="../js/art_towers_a.js"></script>
+<script src="../js/art_towers_b.js"></script>
+<script src="../js/art_foes_a.js"></script>
+<script src="../js/art_foes_b.js"></script>
+<script src="../js/art_foes_c.js"></script>
+<script src="../js/art_foes_d.js"></script>
+<script src="../js/art_bosses.js"></script>
+<script src="../js/icons.js"></script>
 <script>
-const DD = window.DD;
-const NAMES = ['RUSTY','PIP','HONEY','PLUM','MOCHI','SKY','NOVA','FROST'];
-function sheet(el, f) {
-  NAMES.forEach((name, i) => {
-    const cell = document.createElement('div');
-    cell.className = 'cell ' + (i % 3 === 0 ? 'dark' : i % 3 === 1 ? 'mid' : 'light');
-    const cv = document.createElement('canvas');
-    const src = DD.kartCanvas(i, f);
-    cv.width = 312; cv.height = 264;
-    const x = cv.getContext('2d'); x.imageSmoothingEnabled = false;
-    x.drawImage(src, 0, 0, 312, 264);
-    const lab = document.createElement('span'); lab.textContent = '0' + (i + 1) + ' · ' + name;
-    cell.append(cv, lab); el.append(cell);
-  });
-}
-sheet(document.getElementById('sheet'), 0);
-sheet(document.getElementById('sheet2'), 1);
-function fieldRow() {
-  const wrap = document.getElementById('field');
-  const sizes = [[0, 1, 'RUSTY 1x'], [0, 1.42, 'RUSTY 1.42x hero'], [1, 1, 'PIP 1x'], [2, 1, 'HONEY 1x'], [3, 1, 'PLUM 1x'], [4, 1, 'MOCHI 1x'], [5, 1, 'SKY 1x'], [6, 1, 'NOVA 1x'], [7, 1, 'FROST 1x'], [3, 0.62, 'PLUM 0.62x far']];
-  for (const [id, z, label] of sizes) {
-    const cell = document.createElement('div'); cell.className = 'field';
-    const cv = document.createElement('canvas'); cv.width = Math.ceil(70 * z); cv.height = Math.ceil(58 * z);
-    const x = cv.getContext('2d'); x.imageSmoothingEnabled = false;
-    x.fillStyle = '#3a3a66'; x.fillRect(0, 0, cv.width, cv.height);
-    x.save(); x.translate(cv.width / 2, cv.height - 5 * z); x.scale(z, z);
-    x.drawImage(DD.kartCanvas(id, 0), -DD.KAX * 0.5, -DD.KAY * 0.5, DD.KW * 0.5, DD.KH * 0.5);
-    x.restore();
-    const s = document.createElement('span'); s.textContent = label; cell.append(cv, s); wrap.append(cell);
+  const S = SV.Sprites; S.build();
+  const q = new URLSearchParams(location.search);
+  const mode = q.get('m') || 'color'; if (mode !== 'color') document.body.classList.add(mode);
+  const SCALE = +(q.get('s') || 2.4);
+  const out = document.getElementById('out');
+  function section(title, items, dark) {
+    const h = document.createElement('h2'); h.textContent = title; out.appendChild(h);
+    const row = document.createElement('div'); row.className = 'row';
+    items.forEach(([src, lbl]) => {
+      const cell = document.createElement('div'); cell.className = 'cell' + (dark ? ' dark' : '');
+      const sw = src.width, sh = src.height, cw = Math.round(sw * SCALE), ch = Math.round(sh * SCALE);
+      const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+      cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
+      const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(src, 0, 0, cw, ch);
+      cell.appendChild(cv);
+      const l = document.createElement('div'); l.className = 'lbl'; l.textContent = lbl; cell.appendChild(l);
+      row.appendChild(cell);
+    });
+    out.appendChild(row);
   }
-}
-fieldRow();
-function skinRow() {
-  const wrap = document.getElementById('skins');
-  for (const [id, skin, label] of [[0, 1, 'RUSTY · GOLD'], [0, 2, 'RUSTY · ICE'], [3, 1, 'PLUM · GOLD'], [5, 2, 'SKY · ICE']]) {
-    const cell = document.createElement('div'); cell.className = 'field';
-    const cv = document.createElement('canvas'); cv.width = 208; cv.height = 176;
-    const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.fillStyle = '#1c2348'; x.fillRect(0, 0, 208, 176);
-    x.drawImage(DD.kartCanvas(id, 0, skin), 0, 0, 208, 176);
-    const s = document.createElement('span'); s.textContent = label; cell.append(cv, s); wrap.append(cell);
+  const orders=Object.keys(SV.TOWERS);
+  for(const f of [0,1]) {
+    for(let rank=1;rank<=3;rank++){
+      section('Orders · rank '+rank+' · frame '+f,orders.map(id=>[S.towerFrame(id,rank,f),id]));
+    }
+    for(const boss of [false,true]){
+      const ids=Object.keys(SV.ENEMIES).filter(id=>!!SV.ENEMIES[id].boss===boss);
+      section((boss?'Bosses':'Enemies')+' · frame '+f,ids.map(id=>[S.enemyFrame(id,f),id]));
+    }
   }
-}
-skinRow();
-DD.props(document.getElementById('props'));
+  section('Spirit Arts',Object.keys(SV.ARTS).map(id=>[S.artIcon(id,2,0),id]),true);
 </script>
-</body>
-</html>
+</body></html>
