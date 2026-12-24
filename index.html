@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Spirit Vanguard — Rift of the Oni King</title>
-  <meta name="description" content="Spirit Vanguard: Rift of the Oni King — a hand-crafted pixel-art tower defense. Six orders, fifteen waves, endless rift.">
+  <meta name="description" content="Spirit Vanguard: Rift of the Oni King — a hand-crafted pixel-art tower defense. Eight orders, thirty waves, endless rift.">
   <meta property="og:title" content="Spirit Vanguard — Rift of the Oni King">
-  <meta property="og:description" content="Six orders. Fifteen waves. One rift to seal. A hand-crafted pixel-art tower defense.">
+  <meta property="og:description" content="Eight orders. Thirty waves. One rift to seal. A hand-crafted pixel-art tower defense.">
   <meta property="og:image" content="assets/banner.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="styles.css?v=20">
+  <link rel="stylesheet" href="styles.css?v=22">
 </head>
 <body>
 <button type="button" id="titleScreen" aria-label="Spirit Vanguard — Rift of the Oni King. Open main menu">
@@ -30,7 +30,7 @@
       </div>
     </div>
     <div class="hud-stats">
-      <button class="stat stat-btn" id="statWave" type="button" title="Wave preview — scout the next wave (V)" aria-keyshortcuts="v"><span class="stat-k">WAVE</span><span class="stat-v" id="hudWave">0/15</span><span class="stat-cue" aria-hidden="true"></span></button>
+      <button class="stat stat-btn" id="statWave" type="button" title="Wave preview — scout the next wave (V)" aria-keyshortcuts="v"><span class="stat-k">WAVE</span><span class="stat-v" id="hudWave">0/30</span><span class="stat-cue" aria-hidden="true"></span></button>
       <div class="stat" id="statLives" title="Village lives — every foe that reaches the torii gate costs lives."><canvas id="icoHeart" class="ico" width="16" height="14"></canvas><span class="stat-v" id="hudLives">15</span></div>
       <div class="stat" id="statGold" title="Gold — earned from kills and wave clears."><canvas id="icoCoin" class="ico" width="14" height="14"></canvas><span class="stat-v gold" id="hudGold">220</span></div>
     </div>
@@ -80,11 +80,14 @@
     <div class="dock-group" id="artRow"></div>
   </footer>
 
+  <!-- ======================= CONTEXT STRIP (armed hints + road-coverage scouting) ======================= -->
+  <div id="statusBar" role="status" aria-live="polite"></div>
+
   <!-- ======================= MAIN MENU ======================= -->
   <section class="overlay" id="menu">
     <div class="menu-wrap">
       <div class="menu-left">
-        <div class="eyebrow"><span class="dot"></span>FOUR BATTLEFIELDS · FIFTEEN WAVES</div>
+        <div class="eyebrow"><span class="dot"></span>FOUR BATTLEFIELDS · THIRTY WAVES</div>
         <div class="logo-lockup">
           <canvas id="logoCrest" class="logo-crest" width="384" height="384" aria-hidden="true"></canvas>
           <div class="logo-copy">
@@ -111,9 +114,9 @@
         </div>
       </div>
       <div class="menu-right">
-        <div class="roster-head">THE SIX ORDERS</div>
+        <div class="roster-head">THE EIGHT ORDERS</div>
         <div id="roster"></div>
-        <div class="menu-foot"><b>1–6</b> build · <b>Q W E R</b> arts · <b>G</b> fullscreen<br><b>Space</b> call wave · <b>F</b> speed · <b>V</b> preview · <b>P</b> pause</div>
+        <div class="menu-foot"><b>1–8</b> build · <b>Q W E R</b> arts · <b>G</b> fullscreen<br><b>Space</b> call wave · <b>F</b> speed · <b>V</b> preview · <b>P</b> pause</div>
       </div>
     </div>
   </section>
@@ -128,7 +131,7 @@
       </div>
       <div class="manual-tabs" role="tablist" aria-label="Field manual sections">
         <button class="mtab active" data-page="basics" type="button" role="tab" aria-selected="true">HOW TO PLAY</button>
-        <button class="mtab" data-page="orders" type="button" role="tab" aria-selected="false">THE SIX ORDERS</button>
+        <button class="mtab" data-page="orders" type="button" role="tab" aria-selected="false">THE EIGHT ORDERS</button>
         <button class="mtab" data-page="arts" type="button" role="tab" aria-selected="false">SPIRIT ARTS</button>
         <button class="mtab" data-page="bestiary" type="button" role="tab" aria-selected="false">BESTIARY</button>
       </div>
@@ -138,17 +141,17 @@
             <div class="mp-col">
               <div class="m-h">THE NIGHT OF THE RIFT</div>
               <p>Pick a battlefield and trial before you start. Oni enter from the left. Build on open ground beside the road and stop them before they reach the <b>torii gate</b> on the far right. Every escapee costs lives — at zero, the village falls.</p>
-              <p>Survive <b>15 waves</b> to win. Bosses arrive on waves <em>5, 10 and 15</em>; victory unlocks the <b>Endless Rift</b>.</p>
+              <p>Survive <b>30 waves</b> to win. Bosses arrive on waves <em>10, 20 and 30</em>; victory unlocks the <b>Endless Rift</b>.</p>
               <div class="m-h">GOLD &amp; SPIRIT</div>
               <p>Kills and wave clears pay <b>gold</b>; calling a wave early pays up to <b>+10 bonus gold</b>. At Rank 3, choose one of two paths. The battle pauses while you decide. <em>Spirit</em> refills over time and with every kill — spend it on Spirit Arts.</p>
               <div class="m-h">FIELD NOTES</div>
-              <p><b>Phys</b> damage is cut by armor; <b>spirit</b> damage by spirit resistance. Burn, marks and Spirit Arts ignore both. Lantern Monks heal allies — drop them first. Hex Slimes split into two Ash Mites.</p>
+              <p><b>Phys</b> damage is cut by armor; <b>spirit</b> damage by spirit resistance. Burn and Spirit Arts ignore both; Mark multiplies damage before armor/resist, so it does not bypass them. Lantern Monks heal allies — drop them first. Hex Slimes split into two Ash Mites, and on death slow the nearest tower's fire rate by 30% for 3s.</p>
               <p>Build where the road doubles back so towers cover two lanes. Right-click or <em>Esc</em> cancels an armed mode.</p>
             </div>
             <div class="mp-col">
               <div class="m-h">CONTROLS</div>
               <div class="m-keys">
-                <div class="ks"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd><kbd>5</kbd><kbd>6</kbd></div><div>Pick an order, then click open ground to build.</div>
+                <div class="ks"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd><kbd>5</kbd><kbd>6</kbd><kbd>7</kbd><kbd>8</kbd></div><div>Pick an order, then click open ground to build.</div>
                 <div class="ks"><kbd>Click</kbd></div><div>Select a tower or cast an armed Spirit Art.</div>
                 <div class="ks"><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd></div><div>Arm a Spirit Art, then click the road.</div>
                 <div class="ks"><kbd>U</kbd></div><div>Upgrade the selected tower. At Rank 3, press 1 or 2 to choose a path.</div>
@@ -179,13 +182,13 @@
             </div>
             <div class="m-order">
               <canvas data-portrait="hex" width="36" height="44"></canvas>
-              <div><div class="mo-name" style="color:#dcc0ff">HEX · VEIL ORDER <span>105g</span></div>
+              <div><div class="mo-name" style="color:#dcc0ff">HEX · VEIL ORDER <span>95g</span></div>
               <div class="mo-desc">Sora's homing orb splashes and <b>slows</b>. Rank 3 marks foes for <b>+20% damage</b>. Spirit damage.</div></div>
             </div>
             <div class="m-order">
               <canvas data-portrait="star" width="36" height="44"></canvas>
-              <div><div class="mo-name" style="color:#ffe9a8">STAR · NOVA ORDER <span>135g</span></div>
-              <div class="mo-desc">Kaio's long-range ki bolt. Every 4th / 5th shot fires a piercing <b>Supernova beam</b>. Spirit damage.</div></div>
+              <div><div class="mo-name" style="color:#ffe9a8">STAR · NOVA ORDER <span>120g</span></div>
+              <div class="mo-desc">Kaio's long-range ki bolt. Rank 1 has no Supernova; Rank 2 fires a piercing <b>Supernova beam</b> every 4th shot and Rank 3 every 5th (Pulsar: every 3rd). Spirit damage.</div></div>
             </div>
             <div class="m-order">
               <canvas data-portrait="storm" width="36" height="44"></canvas>
@@ -195,11 +198,21 @@
             <div class="m-order">
               <canvas data-portrait="shrine" width="36" height="44"></canvas>
               <div><div class="mo-name" style="color:#ffb8d2">SHRINE · SHRINE ORDER <span>85g</span></div>
-              <div class="mo-desc">Never attacks. Miyu's aura grants nearby orders <b>+15% / +22% / +30% damage</b>; only the strongest aura applies.</div></div>
+              <div class="mo-desc">Never attacks. Miyu's aura grants nearby attackers <b>+15% / +22% / +30% attack damage</b>; only the strongest aura applies. It does not boost Ember's burn, Forge's mines or Spirit Arts.</div></div>
+            </div>
+            <div class="m-order">
+              <canvas data-portrait="mechanic" width="36" height="44"></canvas>
+              <div><div class="mo-name" style="color:#b9e8c4">GEARS · FORGE ORDER <span>115g</span></div>
+              <div class="mo-desc">Juzo deploys clockwork mines that crawl <b>backward</b> down the road, detonating for a <b>share of each foe's current health</b> as true damage. Never targets directly.</div></div>
+            </div>
+            <div class="m-order">
+              <canvas data-portrait="outlaw" width="36" height="44"></canvas>
+              <div><div class="mo-name" style="color:#e8c08a">OUTLAW · DRIFTER ORDER <span>115g</span></div>
+              <div class="mo-desc">Colt's quickdraw bullets. One path <b>lassoes</b> on every 6th attack: a random non-boss foe in range other than its target is held for 1.6s (nothing happens without a second foe). The other fires a <b>6-round burst</b>. Physical damage.</div></div>
             </div>
             <div class="mp-span">
               <div class="m-h">FIELD NOTES</div>
-              <p><b>Phys</b> damage is cut by armor; <b>spirit</b> damage by spirit resistance. Burn, marks and Spirit Arts ignore both. Lantern Monks heal allies — drop them first. Hex Slimes split into two Ash Mites. Build where the road doubles back so towers cover two lanes.</p>
+              <p><b>Phys</b> damage is cut by armor; <b>spirit</b> damage by spirit resistance. Burn and Spirit Arts ignore both; Mark multiplies damage before armor/resist, so it does not bypass them. Lantern Monks heal allies — drop them first. Hex Slimes split into two Ash Mites, and on death slow the nearest tower's fire rate by 30% for 3s. Build where the road doubles back so towers cover two lanes.</p>
             </div>
           </div>
         </div>
@@ -229,7 +242,7 @@
               <div class="m-h">STATUS EFFECTS</div>
               <div class="mp-status">
                 <div><b style="color:#ffb347">BURN</b><span>Damage over time from Ember. Ignores armor and spirit resist; the strongest burn wins.</span></div>
-                <div><b style="color:#c9a8ff">MARK</b><span>Rank 3 Hex brands foes for 2.5s: every source deals <b>+20%</b> damage to them.</span></div>
+                <div><b style="color:#c9a8ff">MARK</b><span>Rank 3 Hex brands foes for 2.5s: every source deals <b>+20%</b> damage to them. Applied before armor/resist, so it does not bypass them.</span></div>
                 <div><b style="color:#8ffcf0">SLOW</b><span>Cuts movement speed; slows never stack. Bosses shrug off 50–60% of it.</span></div>
                 <div><b style="color:#ffe066">STUN</b><span>Halts movement and attacks. Bosses only suffer 40% of any stun.</span></div>
               </div>
@@ -351,6 +364,7 @@
 <script src="js/pixel_kit.js"></script>
 <script src="js/art_towers_a.js"></script>
 <script src="js/art_towers_b.js"></script>
+<script src="js/art_towers_c.js"></script>
 <script src="js/art_foes_a.js"></script>
 <script src="js/art_foes_b.js"></script>
 <script src="js/art_foes_c.js"></script>
@@ -360,6 +374,6 @@
 <script src="js/world.js"></script>
 <script src="js/game.js"></script>
 <script src="js/render.js"></script>
-<script src="js/ui.js?v=20"></script>
+<script src="js/ui.js?v=23"></script>
 </body>
 </html>

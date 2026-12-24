@@ -4,15 +4,17 @@
   const SV = window.SV, S = SV.Sprites, A = SV.Audio;
   const $ = (id) => document.getElementById(id);
   const STORE_BEST = 'sv_best_v1', STORE_PREFS = 'sv_prefs_v1';
-  const ORDER_COLOR = { kaze: '#9ffcf1', ember: '#ffc09a', hex: '#dcc0ff', star: '#ffe9a8', storm: '#ffe98a', shrine: '#ffb8d2' };
-  const ROLE_SHORT = { kaze: 'SWIFT SWARM', ember: 'CLEAVE BURN', hex: 'SLOW SPLASH', star: 'LONG NUKER', storm: 'CHAIN STORM', shrine: 'DAMAGE AURA' };
+  const ORDER_COLOR = { kaze: '#9ffcf1', ember: '#ffc09a', hex: '#dcc0ff', star: '#ffe9a8', storm: '#ffe98a', shrine: '#ffb8d2', mechanic: '#b9e8c4', outlaw: '#e8c08a' };
+  const ROLE_SHORT = { kaze: 'SWIFT SWARM', ember: 'CLEAVE BURN', hex: 'SLOW SPLASH', star: 'LONG NUKER', storm: 'CHAIN STORM', shrine: 'DAMAGE AURA', mechanic: 'MINE LAYER', outlaw: 'BURST GUNNER' };
   const HERO = [
     { order: 'kaze', owner: 'RIN', title: 'Gale Shinobi', color: '#55f2dc', desc: 'Shuriken storms that fan out across the lane.', meta: '<b>60g</b> · swift swarm · physical' },
     { order: 'ember', owner: 'HANA', title: 'Ember Blade', color: '#ff9a5a', desc: 'Crimson slashes that cleave and set foes alight.', meta: '<b>90g</b> · cleave &amp; burn · physical' },
-    { order: 'hex', owner: 'SORA', title: 'Veil Sorcerer', color: '#b77bff', desc: 'Homing eclipse orbs that slow, splash and mark.', meta: '<b>105g</b> · slow &amp; splash · spirit' },
-    { order: 'star', owner: 'KAIO', title: 'Star Fist', color: '#ffe066', desc: 'Long-range ki lances and piercing supernovas.', meta: '<b>135g</b> · long-range nuker · spirit' },
+    { order: 'hex', owner: 'SORA', title: 'Veil Sorcerer', color: '#b77bff', desc: 'Homing eclipse orbs that slow, splash and mark.', meta: '<b>95g</b> · slow &amp; splash · spirit' },
+    { order: 'star', owner: 'KAIO', title: 'Star Fist', color: '#ffe066', desc: 'Long-range ki lances and piercing supernovas.', meta: '<b>120g</b> · long-range nuker · spirit' },
     { order: 'storm', owner: 'RAIGA', title: 'Thunder Drummer', color: '#ffe45c', desc: 'Chain lightning leaps between clustered foes; higher ranks stun.', meta: '<b>120g</b> · chain storm · spirit' },
-    { order: 'shrine', owner: 'MIYU', title: 'Shrine Maiden', color: '#ff9ec4', desc: 'Never attacks. Her aura amplifies the damage of nearby orders.', meta: '<b>85g</b> · damage aura · support' }
+    { order: 'shrine', owner: 'MIYU', title: 'Shrine Maiden', color: '#ff9ec4', desc: 'Never attacks. Her aura amplifies nearby attack damage — not burn, mines or Spirit Arts.', meta: '<b>85g</b> · damage aura · support' },
+    { order: 'mechanic', owner: 'JUZO', title: 'Clockwork Tinkerer', color: '#8fd9b8', desc: 'Deploys clockwork mines that crawl backward down the road, exploding for a share of a foe\'s health.', meta: '<b>115g</b> · mine layer · true' },
+    { order: 'outlaw', owner: 'COLT', title: 'Wandering Gunslinger', color: '#e8a06a', desc: 'Quickdraw bullets; one path lassoes foes, the other fires in bigger bursts.', meta: '<b>115g</b> · burst gunner · physical' }
   ];
 
   /* Bestiary order + short roles. Numeric stats always come from SV.ENEMIES. */
@@ -23,7 +25,7 @@
     mite: 'Split-spawn from Hex Slimes',
     brute: 'Armored brute — leaks 2 lives',
     shade: 'Resists spirit damage',
-    splitter: 'Splits into two Ash Mites',
+    splitter: 'Splits into two Ash Mites; dying also slows the nearest tower’s fire rate',
     monk: 'Heals nearby allies',
     fox: 'At half HP, gains 55% speed until defeated.',
     kappa: 'Loses all armor at half HP. Use spirit damage first.',
@@ -143,9 +145,9 @@
     nextBtn: $('btnNext'), nextLabel: $('nextLabel'), nextVal: $('nextVal'),
     speed: $('btnSpeed'), statLives: $('statLives'), statGold: $('statGold')
   };
-  const buildRow = $('buildRow'), artRow = $('artRow'), selPanel = $('selPanel');
+  const buildRow = $('buildRow'), artRow = $('artRow'), selPanel = $('selPanel'), statusBar = $('statusBar');
   let toastTimer = 0, manualFrom = 'menu', manualPage = 'basics', audioReady = false;
-  let selRefs = { up: null, sell: null, tgt: null, cov: null };
+  let selRefs = { up: null, sell: null, tgt: null, cov: null, close: null };
   const prev = {};
   let menuDiff = prefs.diff;
 
@@ -239,7 +241,7 @@
     SV.paths[t.order].forEach(([name,desc],i)=>{
       const b=document.createElement('button');
       b.className='path-option';
-      const portrait=i?S.attackFrame(t.order,3,2):S.towerFrame(t.order,3,0);
+      const portrait=i?S.attackFrame((t.order==='outlaw'&&i===1)?'outlawShotgun':t.order,3,2):S.towerFrame(t.order,3,0);
       const cv=S.canvas(72,88), brush=cv.getContext('2d');
       if(i){brush.translate(72,0);brush.scale(-1,1);}
       brush.drawImage(portrait,0,0);
@@ -315,7 +317,7 @@
     const wrap = $('roster');
     HERO.forEach((h) => {
       const card = document.createElement('div'); card.className = 'roster-card'; card.style.setProperty('--c', h.color);
-      const cv = S.towerPortrait(h.order, 3, 2.25); cv.className = 'px'; cv.style.width = '40px'; cv.style.height = '49px';
+      const cv = S.towerPortrait(h.order, 3, 2.25); cv.className = 'px'; cv.style.width = '32px'; cv.style.height = '39px';
       const body = document.createElement('div'); body.className = 'rc-body';
       body.innerHTML = '<div class="rc-top"><span class="rc-order">' + SV.TOWERS[h.order].short + ' ORDER</span><span class="rc-owner">' + h.owner + ' · ' + h.title + '</span></div>' +
         '<div class="rc-desc">' + h.desc + '</div><div class="rc-meta">' + h.meta + '</div>';
@@ -334,7 +336,7 @@
     const key = document.createElement('span'); key.className = 'key'; key.textContent = String(i + 1);
     const port = S.towerPortrait(order, 3, 2.25); port.className = 'portrait px';
     const txt = document.createElement('span'); txt.className = 'bc-text';
-    txt.innerHTML = '<span class="bc-name">' + def.short + '</span><span class="bc-role">' + ROLE_SHORT[order] + '</span><span class="bc-cost">' + def.cost + '</span>';
+    txt.innerHTML = '<span class="bc-name">' + def.short + '</span><span class="bc-cost">' + def.cost + '</span>';
     b.append(key, port, txt);
     b.addEventListener('click', () => { unlockAudio(); game.selectBuild(order); b.blur(); });
     buildRow.appendChild(b);
@@ -359,6 +361,11 @@
       const a0 = Math.round(cur.aura * 100), a1 = Math.round(nxt.aura * 100);
       return [['AURA', '+' + a1 + '%', '+' + (a1 - a0) + '%'], ['RNG', nxt.range, '+' + (nxt.range - cur.range)]];
     }
+    if (order === 'mechanic') {
+      const bits = [['SPAWN', nxt.interval.toFixed(1) + 's', (nxt.interval - cur.interval).toFixed(1) + 's'], ['DMG%', Math.round(nxt.pct * 100) + '%', '+' + Math.round((nxt.pct - cur.pct) * 100) + '%']];
+      if (nxt.charges !== cur.charges) bits.push(['CHARGES', nxt.charges, '+' + (nxt.charges - cur.charges)]);
+      return bits;
+    }
     const bits = [['DMG', nxt.dmg, '+' + (nxt.dmg - cur.dmg)], ['RNG', nxt.range, '+' + (nxt.range - cur.range)]];
     if (order === 'kaze') {
       bits.push(['FAN', '×' + (1 + (nxt.extra || 0)), '+' + (nxt.extra - (cur.extra || 0))]);
@@ -378,44 +385,60 @@
     } else if (order === 'storm') {
       if (nxt.chain !== cur.chain) bits.push(['CHAIN', '×' + (1 + nxt.chain), '+' + (nxt.chain - cur.chain)]);
       if (nxt.stun) bits.push(['STUN', nxt.stun.toFixed(2) + 's', cur.stun ? '+' + (nxt.stun - cur.stun).toFixed(2) + 's' : 'NEW']);
+    } else if (order === 'outlaw') {
+      if (nxt.burst && nxt.burst !== cur.burst) bits.push(['BURST', '×' + nxt.burst, 'NEW']);
+      if (nxt.lassoEvery && nxt.lassoEvery !== cur.lassoEvery) bits.push(['LASSO', '1/' + nxt.lassoEvery, 'NEW']);
     }
     return bits;
   }
 
+  /* Context strip under the dock: armed hints, road-coverage scouting and idle tips.
+     It lives outside the battlefield so it never hides a tile you could build on. */
+  function renderStatusBar() {
+    let html;
+    if (game.buildMode) {
+      const def = SV.TOWERS[game.buildMode];
+      html = '<span class="sb-title" style="color:' + ORDER_COLOR[game.buildMode] + '">' + def.short + ' ARMED</span>' +
+        '<span class="sb-sub">Place on a highlighted tile · <b>' + def.cost + 'g</b> · right-click or Esc cancels</span>' +
+        '<span class="se-cov" id="seCoverage"></span>';
+    } else if (game.artMode) {
+      const art = SV.ARTS[game.artMode];
+      html = '<span class="sb-title" style="color:' + art.color + '">' + art.name.toUpperCase() + ' ARMED</span>' +
+        '<span class="sb-sub">' + art.desc + ' · click the road · Esc cancels</span>';
+    } else if (game.selectedTower) {
+      html = '<span class="sb-title" style="color:' + ORDER_COLOR[game.selectedTower.order] + '">TOWER SELECTED</span>' +
+        '<span class="sb-sub">Upgrade, sell or retarget it here · click open ground or press <b>Esc</b> for the build bar</span>';
+    } else {
+      html = '<span class="sb-sub sb-idle">Arm an order with <b>1–8</b> or a Spirit Art with <b>Q W E R</b> · click a placed tower to inspect it · <b>V</b> scouts the next wave</span>';
+    }
+    statusBar.innerHTML = html;
+    selRefs.cov = statusBar.querySelector('#seCoverage');
+  }
+
   function renderSelPanel() {
     const t = game.selectedTower;
-    selRefs = { up: null, sell: null, tgt: null, cov: null };
+    selRefs = { up: null, sell: null, tgt: null, cov: null, close: null };
     delete prev.covKey;
-    const show = !!(t || game.buildMode || game.artMode);
-    selPanel.classList.toggle('show', show);
-    if (!t) {
-      if (!show) { selPanel.innerHTML = ''; return; }
-      let title, sub, cov = '';
-      if (game.buildMode) {
-        const def = SV.TOWERS[game.buildMode];
-        title = '<span style="color:' + ORDER_COLOR[game.buildMode] + '">' + def.short + ' ORDER ARMED</span>';
-        sub = 'Click a highlighted tile to place · <b>' + def.cost + 'g</b> · right-click / Esc cancels · <b>1–6</b> switch order';
-        cov = '<div class="se-cov" id="seCoverage"></div>';
-      } else {
-        const art = SV.ARTS[game.artMode];
-        title = '<span style="color:' + art.color + '">' + art.name.toUpperCase() + ' ARMED</span>';
-        sub = art.desc + ' · Click the road · Esc cancels';
-      }
-      selPanel.innerHTML = '<div class="sel-empty"><div class="se-title">' + title + '</div><div class="se-sub">' + sub + '</div>' + cov + '</div>';
-      selRefs.cov = selPanel.querySelector('#seCoverage');
-      return;
-    }
+    /* The tower inspector drops into the dock as a drawer, so while it is open
+       it replaces the build bar instead of floating over the battlefield. */
+    selPanel.classList.toggle('show', !!t);
+    renderStatusBar();
+    if (!t) { selPanel.innerHTML = ''; return; }
     const def = SV.TOWERS[t.order], st = game.towerStats(t), col = ORDER_COLOR[t.order];
     const isShrine = t.order === 'shrine';
+    const isMechanic = t.order === 'mechanic';
     const maxed = t.lvl >= 3, cost = maxed ? 0 : def.upgradeCosts[t.lvl - 1];
     const refund = Math.floor(t.totalSpent * 7 / 10);
-    const boost = isShrine ? 0 : game.auraBoost(t);
-    const cov = SV.roadCoverage(t.col, t.row, st.range).length;
+    const boost = (isShrine || isMechanic) ? 0 : game.auraBoost(t);
+    const cov = isMechanic ? 0 : SV.roadCoverage(t.col, t.row, st.range).length;
     let statsHtml, infoTitle;
     if (isShrine) {
       const n = game.auraBoostedCount(t);
       statsHtml = '<span>AURA <b>+' + Math.round(st.aura * 100) + '%</b></span><span>RNG <b>' + st.range + '</b></span><span>BOOSTING <b>' + n + '</b></span><span>COVERS <b>' + cov + '</b></span>';
-      infoTitle = 'Shrine aura: +' + Math.round(st.aura * 100) + '% damage to every other order within range ' + st.range + ' (strongest aura applies) · covers ' + cov + ' road tiles · ' + t.kills + ' kills · ' + SV.fmt(t.damage) + ' damage dealt';
+      infoTitle = 'Shrine aura: +' + Math.round(st.aura * 100) + '% attack damage to nearby attackers within range ' + st.range + ' (strongest aura applies; does not boost Ember burn, Forge mines or Spirit Arts) · covers ' + cov + ' road tiles · ' + t.kills + ' kills · ' + SV.fmt(t.damage) + ' damage dealt';
+    } else if (isMechanic) {
+      statsHtml = '<span>SPAWN <b>' + st.interval.toFixed(1) + 's</b></span><span>DMG% <b>' + Math.round(st.pct * 100) + '%</b></span><span>CHARGES <b>' + st.charges + '</b></span>';
+      infoTitle = 'Deploys a mine every ' + st.interval.toFixed(1) + 's that rolls backward along the road, dealing ' + Math.round(st.pct * 100) + '% of a foe\'s current health as true damage on contact (up to ' + st.charges + ' hit' + (st.charges === 1 ? '' : 's') + ' before it burns out) · ' + t.kills + ' kills · ' + SV.fmt(t.damage) + ' damage dealt';
     } else {
       let extra;
       if (t.order === 'kaze') extra = 'FAN ×' + (1 + (st.extra || 0));
@@ -423,6 +446,7 @@
       else if (t.order === 'hex') extra = 'SLOW ' + Math.round(st.slowPct * 100) + '%' + (st.mark ? ' · MARK +' + Math.round(st.mark * 100) + '%' : '');
       else if (t.order === 'storm') extra = 'CHAIN ×' + (1 + st.chain) + (st.stun ? ' · STUN ' + st.stun + 's' : '');
       else if (t.order === 'star') extra = st.every ? 'NOVA 1/' + st.every : 'LONG RANGE';
+      else if (t.order === 'outlaw') extra = st.lassoEvery ? 'LASSO 1/' + st.lassoEvery : st.burst > 1 ? 'BURST ×' + st.burst : 'QUICKDRAW';
       else extra = 'CLEAVE ' + st.cleave + (st.spinEvery ? ' · SPIN 1/' + st.spinEvery : '');
       statsHtml = '<span>DMG <b>' + st.dmg + (boost > 0 ? '<i class="boost">+' + Math.round(boost * 100) + '%</i>' : '') + '</b></span><span>RNG <b>' + st.range + '</b></span><span>' + extra + '</span><span>COVERS <b>' + cov + '</b></span>';
       infoTitle = 'Attack every ' + st.interval + 's · ' + st.dmg + ' ' + def.dmgType + ' dmg' + (boost > 0 ? ' (+' + Math.round(boost * 100) + '% shrine aura)' : '') + ' · range ' + st.range + ' · covers ' + cov + ' road tiles · ' + t.kills + ' kills · ' + SV.fmt(t.damage) + ' damage dealt';
@@ -438,8 +462,8 @@
       nextHtml = '<span class="sn-tag">NEXT R' + (t.lvl + 1) + '</span> <span class="sn-name">' + nxt.title + '</span>' +
         bits.map((b) => ' <span class="sn-sep">·</span> ' + b[0] + ' <b>' + b[1] + '</b>' + (b[2] ? ' <i class="sn-d">' + b[2] + '</i>' : '')).join('');
     }
-    const third = isShrine
-      ? '<span class="sbtn aura" title="Shrine Maidens never attack — their aura automatically boosts nearby orders">AURA</span>'
+    const third = (isShrine || isMechanic)
+      ? '<span class="sbtn aura" title="' + (isShrine ? 'Shrine Maidens never attack — their aura boosts nearby attack damage only' : 'Workshops deploy mines automatically — no target needed') + '">' + (isShrine ? 'AURA' : 'AUTO') + '</span>'
       : '<button class="sbtn tgt" id="btnTarget" type="button" title="Cycle targeting mode: First / Strong / Near (T)">' + game.targetName(t.targetMode).toUpperCase() + '</button>';
     selPanel.innerHTML =
       '<div class="sel">' +
@@ -454,15 +478,18 @@
             third +
           '</div>' +
         '</div>' +
+        '<button class="sel-close" id="btnDeselect" type="button" title="Close the inspector and bring the build bar back (Esc)">✕ BUILD</button>' +
       '</div>';
     const pc = selPanel.querySelector('.sel-portrait');
-    if (pc) { const pctx = pc.getContext('2d'); pctx.imageSmoothingEnabled = false; pctx.drawImage(S.towerFrame(t.order,t.lvl,0),0,0,pc.width,pc.height); }
+    if (pc) { const pctx = pc.getContext('2d'); pctx.imageSmoothingEnabled = false; pctx.drawImage(S.towerFrame((t.order==='outlaw'&&t.branch===1)?'outlawShotgun':t.order,t.lvl,0),0,0,pc.width,pc.height); }
     selRefs.up = selPanel.querySelector('#btnUpgrade');
     selRefs.sell = selPanel.querySelector('#btnSell');
     selRefs.tgt = selPanel.querySelector('#btnTarget');
+    selRefs.close = selPanel.querySelector('#btnDeselect');
     if (selRefs.up) selRefs.up.addEventListener('click', () => { unlockAudio(); game.upgradeSelected(); selRefs.up && selRefs.up.blur(); });
     if (selRefs.sell) selRefs.sell.addEventListener('click', () => { unlockAudio(); game.sellSelected(); });
     if (selRefs.tgt) selRefs.tgt.addEventListener('click', () => { unlockAudio(); game.cycleTarget(); selRefs.tgt && selRefs.tgt.blur(); });
+    if (selRefs.close) selRefs.close.addEventListener('click', () => { unlockAudio(); game.cancelModes(); });
   }
 
   /* ============================================================
@@ -539,10 +566,11 @@
         const def = SV.TOWERS[bm];
         let html;
         if (g.state !== 'playing') html = '';
-        else if (!cell) html = 'Hover an open tile to scout its road coverage';
-        else if (!SV.isBuildable(cell.c, cell.r)) html = 'Blocked tile — choose open ground';
+        else if (!cell) html = 'Hover a tile to scout coverage';
+        else if (!SV.isBuildable(cell.c, cell.r)) html = 'Blocked — pick open ground';
         else if (g.occupied.has(g.key(cell.c, cell.r))) html = 'Tile occupied';
         else if (g.gold < def.cost) html = 'Not enough gold for this order';
+        else if (bm === 'mechanic') html = 'Rolls mines along the whole road';
         else {
           const n = SV.roadCoverage(cell.c, cell.r, def.levels[0].range).length;
           html = 'Covers <b>' + n + '</b> road tile' + (n === 1 ? '' : 's') + ' · range ' + def.levels[0].range;
@@ -827,8 +855,8 @@
     $('resKicker').textContent = win ? 'VICTORY · RIFT SEALED' : endless ? 'ENDLESS RIFT · RUN ENDED' : 'DEFEAT · THE VILLAGE FALLS';
     $('resTitle').textContent = win ? 'THE RIFT IS SEALED' : endless ? 'THE RIFT ENDURES' : 'THE VILLAGE FALLS';
     let sub;
-    if (win) sub = 'Fifteen waves held on <b>' + diff.name + '</b>. The lanterns still burn.';
-    else if (endless) sub = 'The vanguard pushed <b>' + Math.max(0, info.wave - SV.FINAL_WAVE) + '</b> endless wave' + (info.wave - SV.FINAL_WAVE === 1 ? '' : 's') + ' beyond the fifteenth on <b>' + diff.name + '</b>.';
+    if (win) sub = 'All ' + SV.FINAL_WAVE + ' waves held on <b>' + diff.name + '</b>. The lanterns still burn.';
+    else if (endless) sub = 'The vanguard pushed <b>' + Math.max(0, info.wave - SV.FINAL_WAVE) + '</b> endless wave' + (info.wave - SV.FINAL_WAVE === 1 ? '' : 's') + ' beyond the final wave on <b>' + diff.name + '</b>.';
     else sub = 'The road fell silent at <b>Wave ' + Math.max(1, info.wave) + '</b> on <b>' + diff.name + '</b>. Rally the orders and try again.';
     $('resSub').innerHTML = SV.map.name + ' · ' + sub;
     $('resScore').textContent = SV.fmt(score);
@@ -967,7 +995,7 @@
   /* ============================================================
      KEYBOARD
      ============================================================ */
-  const DIGIT_TO_ORDER = { Digit1: 'kaze', Digit2: 'ember', Digit3: 'hex', Digit4: 'star', Digit5: 'storm', Digit6: 'shrine', Numpad1: 'kaze', Numpad2: 'ember', Numpad3: 'hex', Numpad4: 'star', Numpad5: 'storm', Numpad6: 'shrine' };
+  const DIGIT_TO_ORDER = { Digit1: 'kaze', Digit2: 'ember', Digit3: 'hex', Digit4: 'star', Digit5: 'storm', Digit6: 'shrine', Digit7: 'mechanic', Digit8: 'outlaw', Numpad1: 'kaze', Numpad2: 'ember', Numpad3: 'hex', Numpad4: 'star', Numpad5: 'storm', Numpad6: 'shrine', Numpad7: 'mechanic', Numpad8: 'outlaw' };
   const KEY_TO_ART = { KeyQ: 'gale', KeyW: 'ember', KeyE: 'hex', KeyR: 'star' };
   window.addEventListener('keydown', (ev) => {
     if (screenHelp.open) return;

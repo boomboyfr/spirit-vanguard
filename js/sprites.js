@@ -15,13 +15,16 @@
   S.TOWER_NW=72; S.TOWER_NH=88;
   S.ENEMY_NW=72; S.ENEMY_NH=72;
   S.BOSS_NW=120; S.BOSS_NH=128;
+  S.ROBOT_NW=72; S.ROBOT_NH=72;
 
   /* On-field footprint in world pixels (1 world px = 2 CSS px). +25% size, finer pixel density. */
   S.TOWER_DW = 22.5; S.TOWER_DH = 27.5;
   S.ENEMY_DW = 22.5; S.ENEMY_DH = 22.5;
   S.BOSS_DW = 37.5; S.BOSS_DH = 40;
+  S.ROBOT_DW = 26; S.ROBOT_DH = 26;
   S.ENEMY_ANCHOR = { x: 11.25, y: 21.5 };
   S.BOSS_ANCHOR = { x: 18.75, y: 39 };
+  S.ROBOT_ANCHOR = { x: 13, y: 23 };
 
   S.towerPaintersHD = {};
   S.enemyPaintersHD = {};
@@ -41,7 +44,7 @@
   S.whiteEnemies = {};
 
   S.build = function () {
-    Object.keys(SV.TOWERS).forEach((id) => {
+    Object.keys(S.towerPaintersHD).forEach((id) => {
       const hd = S.towerPaintersHD[id];
       S.towers[id] = [];
       for (let lvl = 1; lvl <= 3; lvl++) {

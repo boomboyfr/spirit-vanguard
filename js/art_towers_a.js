@@ -73,9 +73,10 @@
         p.stroke([[33,42],[35,43],[37,42]],'#7e3546',1);
         drawHair(p,args);
       },f);
-      if (!pose || id==='storm' || id==='shrine') drawGear(args);
+      if (!pose || id==='storm' || id==='shrine' || id==='mechanic') drawGear(args);
       else layer(p=>{
-        const x=[0,49,62,58][pose], y=[0,46,50,54][pose];
+        const gunner=id==='outlaw'||id==='outlawShotgun';
+        const x=gunner?54:[0,49,62,58][pose], y=gunner?50:[0,46,50,54][pose];
         if(id==='kaze'){
           p.line(20,46,36,50,red,5);
           if(rank) p.poly([[15,59],[20,65],[5,76]],white);
@@ -93,6 +94,25 @@
           jewel(p,14,59,5,white);
           FX.arc(p,57,42,9,9,0,Math.PI*2,violet,2,pose*.12,.25);
           FX.spark4(p,57,42,pose===2?8:4,white);
+        } else if(id==='outlaw'){
+          // revolver: same gun in the same place every frame; recoil and muzzle flash only
+          const d=pose===2?-1:0;
+          p.poly([[46+d,50],[52+d,47],[57+d,58],[51+d,61]],'#1c1c1c');
+          p.poly([[47+d,51],[51+d,49],[55+d,57],[51+d,59]],'#8a5a32');
+          p.rect(50+d,41,2,3,'#5c6470');
+          p.rect(50+d,43,11,9,'#8d96a0');
+          p.rect(50+d,43,11,1,'#c3ccd5');
+          p.ell(56+d,48,4,4,'#b4bec8');
+          p.rect(60+d,45,12,4,'#c9d1d9');
+          p.rect(60+d,45,12,1,'#eef3f7');
+          p.rect(60+d,48,12,1,'#6b7480');
+          if(pose===2) FX.spark4(p,70,44,3,'#ffe9c4');
+        } else if(id==='outlawShotgun'){
+          // shotgun: stock, long barrel and pump held in the hand
+          p.poly([[x-11,y+1],[x-6,y-2],[x-4,y+3],[x-9,y+5]],'#6b4a2e');
+          p.line(x-5,y-1,x+18,y-2,'#c9d1d9',3);
+          p.rect(x+4,y,4,2,'#6b4a2e');
+          if(pose===2) FX.spark4(p,x+19,y-2,6,'#ffe9c4');
         } else {
           p.ell(12,59,7,7,accent);
           p.line(46,53,x,y,skin,9);

@@ -8,7 +8,7 @@
   SV.VIEW_W = 960;
   SV.VIEW_H = 420;
   SV.DESIGN_W = 960;
-  SV.DESIGN_H = 604;
+  SV.DESIGN_H = 632;
   SV.TOP_H = 52;
   SV.BOTTOM_H = 132;
   SV.CELL = 15;
@@ -165,6 +165,14 @@
     shrine: [
       ['Sun Blessing','Boost damage by 40% at the standard 68 range.',{aura:.40}],
       ['Moon Garden','Extend the 30% blessing to 92 range.',{range:92}]
+    ],
+    mechanic: [
+      ['Rapid Assembly','Cut the mine spawn interval by 30%.',{interval:5.6}],
+      ['Reinforced Chassis','Double a mine\'s charges — it can detonate on two foes before it burns out.',{charges:4}]
+    ],
+    outlaw: [
+      ['Lasso Rider','Every 6th attack lassoes a random non-boss foe in range other than its target for 1.6s; no effect without a second foe.',{lassoEvery:6,lassoDur:1.6}],
+      ['Buckshot','Fire a 6-round burst instead of one shot, each round for 60% damage.',{burst:6,burstMult:.6,volley:1}]
     ]
   };
   SV.charms = [
@@ -181,7 +189,7 @@
   SV.TOWERS = {
     kaze: {
       id: 'kaze', order: 'Gale Order', short: 'KAZE', owner: 'Rin', role: 'Swift Swarm',
-      cost: 60, upgradeCosts: [75, 130], dmgType: 'phys', defaultTarget: 'first',
+      cost: 60, upgradeCosts: [75, 163], dmgType: 'phys', defaultTarget: 'first',
       blurb: 'Rapid shuriken. High ranks fan out to extra targets.',
       levels: [
         { title: 'Gale Dancer', dmg: 12, interval: 0.52, range: 62, extra: 0, extraMult: 0.6 },
@@ -191,7 +199,7 @@
     },
     ember: {
       id: 'ember', order: 'Ember Order', short: 'EMBER', owner: 'Hana', role: 'Cleave & Burn',
-      cost: 90, upgradeCosts: [95, 165], dmgType: 'phys', defaultTarget: 'first',
+      cost: 90, upgradeCosts: [95, 206], dmgType: 'phys', defaultTarget: 'first',
       blurb: 'Cone slashes cut clustered foes and set them alight.',
       levels: [
         { title: 'Ember Slash', dmg: 30, interval: 0.95, range: 42, cleave: 2, burnDps: 0, burnDur: 0, spinEvery: 0 },
@@ -201,17 +209,17 @@
     },
     hex: {
       id: 'hex', order: 'Veil Order', short: 'HEX', owner: 'Sora', role: 'Slow & Splash',
-      cost: 105, upgradeCosts: [120, 200], dmgType: 'spirit', defaultTarget: 'first',
+      cost: 95, upgradeCosts: [120, 250], dmgType: 'spirit', defaultTarget: 'first',
       blurb: 'Spirit orbs splash, slow, and later mark foes for +20% damage.',
       levels: [
         { title: 'Veil Orb', dmg: 22, interval: 1.3, range: 58, splash: 16, slowPct: 0.2, slowDur: 1.2, mark: 0, markDur: 0 },
         { title: 'Cursed Lotus', dmg: 36, interval: 1.2, range: 62, splash: 20, slowPct: 0.3, slowDur: 1.6, mark: 0, markDur: 0 },
-        { title: 'Hollow Eclipse', dmg: 62, interval: 1.05, range: 68, splash: 24, slowPct: 0.4, slowDur: 2.2, mark: 0.2, markDur: 2.5 }
+        { title: 'Hollow Eclipse', dmg: 70, interval: 1.05, range: 68, splash: 24, slowPct: 0.4, slowDur: 2.2, mark: 0.2, markDur: 2.5 }
       ]
     },
     star: {
       id: 'star', order: 'Nova Order', short: 'STAR', owner: 'Kaio', role: 'Long-Range Nuker',
-      cost: 135, upgradeCosts: [150, 240], dmgType: 'spirit', defaultTarget: 'strong',
+      cost: 120, upgradeCosts: [150, 300], dmgType: 'spirit', defaultTarget: 'strong',
       blurb: 'Long-range ki blasts. Higher ranks fire piercing finishers.',
       levels: [
         { title: 'Ki Bolt', dmg: 50, interval: 1.55, range: 78, every: 0, specialMult: 0, specialW: 0 },
@@ -221,7 +229,7 @@
     },
     storm: {
       id: 'storm', order: 'Thunder Order', short: 'STORM', owner: 'Raiga', role: 'Chain Lightning',
-      cost: 120, upgradeCosts: [130, 215], dmgType: 'spirit', defaultTarget: 'first',
+      cost: 120, upgradeCosts: [130, 269], dmgType: 'spirit', defaultTarget: 'first',
       blurb: 'Chain lightning leaps between nearby foes. Higher ranks briefly stun.',
       levels: [
         { title: 'Spark Drum',       dmg: 32, interval: 1.20, range: 56, chain: 2, falloff: 0.72, chainRange: 42, stun: 0 },
@@ -231,16 +239,36 @@
     },
     shrine: {
       id: 'shrine', order: 'Shrine Order', short: 'SHRINE', owner: 'Miyu', role: 'Damage Aura',
-      cost: 85, upgradeCosts: [80, 140], dmgType: 'support', defaultTarget: 'first',
-      blurb: 'Never attacks. Her aura amplifies the damage of nearby orders.',
+      cost: 85, upgradeCosts: [80, 175], dmgType: 'support', defaultTarget: 'first',
+      blurb: 'Never attacks. Her aura amplifies nearby attack damage — not burn, mines or Spirit Arts.',
       levels: [
         { title: 'Kagura Charm',   dmg: 0, interval: 1, range: 56, aura: 0.15 },
         { title: 'Sakura Ward',    dmg: 0, interval: 1, range: 62, aura: 0.22 },
         { title: 'Divine Festival', dmg: 0, interval: 1, range: 68, aura: 0.30 }
       ]
+    },
+    mechanic: {
+      id: 'mechanic', order: 'Forge Order', short: 'GEARS', owner: 'Juzo', role: 'Mine Layer',
+      cost: 115, upgradeCosts: [125, 263], dmgType: 'true', defaultTarget: 'first',
+      blurb: 'Deploys clockwork mines that crawl backward down the road, detonating for a share of a foe\'s current health.',
+      levels: [
+        { title: 'Tinkerer\'s Bench', interval: 10, pct: 0.16, charges: 1, robotSpeed: 50, range: 60 },
+        { title: 'Field Workshop',   interval: 8.5, pct: 0.18, charges: 1, robotSpeed: 52, range: 60 },
+        { title: 'Vanguard Foundry', interval: 8,  pct: 0.20, charges: 2, robotSpeed: 55, range: 60 }
+      ]
+    },
+    outlaw: {
+      id: 'outlaw', order: 'Drifter Order', short: 'OUTLAW', owner: 'Colt', role: 'Burst Gunner',
+      cost: 115, upgradeCosts: [130, 275], dmgType: 'phys', defaultTarget: 'first',
+      blurb: 'Quickdraw bullets. One path lassoes foes in range; the other fires in bigger bursts.',
+      levels: [
+        { title: 'Quickdraw',   dmg: 17, interval: 0.50, range: 66, burst: 1, burstMult: 1, volley: 2, lassoEvery: 0, lassoDur: 0 },
+        { title: 'Deadeye',     dmg: 25, interval: 0.46, range: 72, burst: 1, burstMult: 1, volley: 2, lassoEvery: 0, lassoDur: 0 },
+        { title: 'Trailblazer', dmg: 35, interval: 0.42, range: 78, burst: 1, burstMult: 1, volley: 2, lassoEvery: 0, lassoDur: 0 }
+      ]
     }
   };
-  SV.TOWER_ORDER = ['kaze', 'ember', 'hex', 'star', 'storm', 'shrine'];
+  SV.TOWER_ORDER = ['kaze', 'ember', 'hex', 'star', 'storm', 'shrine', 'mechanic', 'outlaw'];
   SV.TARGET_MODES = [
     { id: 'first', name: 'First' },
     { id: 'strong', name: 'Strong' },
@@ -258,51 +286,75 @@
 
   /* ---------------- Enemies ---------------- */
   SV.ENEMIES = {
-    imp:      { id: 'imp', name: 'Ash Imp', hp: 44, speed: 36, gold: 7, armor: 0, spiritResist: 0, leak: 1, radius: 5 },
-    wisp:     { id: 'wisp', name: 'Rift Wisp', hp: 26, speed: 58, gold: 6, armor: 0, spiritResist: 0, leak: 1, radius: 4, flying: true },
-    mite:     { id: 'mite', name: 'Ash Mite', hp: 20, speed: 46, gold: 2, armor: 0, spiritResist: 0, leak: 1, radius: 4 },
-    brute:    { id: 'brute', name: 'Iron Oni', hp: 150, speed: 24, gold: 14, armor: 4, spiritResist: 0, leak: 2, radius: 7 },
-    shade:    { id: 'shade', name: 'Veil Wraith', hp: 96, speed: 34, gold: 11, armor: 0, spiritResist: 0.35, leak: 1, radius: 6 },
-    splitter: { id: 'splitter', name: 'Hex Slime', hp: 82, speed: 30, gold: 10, armor: 0, spiritResist: 0, leak: 1, radius: 6, splitInto: 'mite', splitCount: 2 },
-    monk:     { id: 'monk', name: 'Lantern Monk', hp: 120, speed: 27, gold: 16, armor: 0, spiritResist: 0, leak: 1, radius: 6, heal: 7, healRadius: 34 },
-    fox:      { id: 'fox', name: 'Cinder Fox', hp: 56, speed: 41, gold: 9, armor: 0, spiritResist: 0, leak: 1, radius: 5, sprint: 1.55 },
-    kappa:    { id: 'kappa', name: 'Jade Kappa', hp: 135, speed: 25, gold: 14, armor: 7, spiritResist: 0, leak: 2, radius: 7, shell: true },
-    moth:     { id: 'moth', name: 'Moon Moth', hp: 75, speed: 32, gold: 12, armor: 0, spiritResist: 0, leak: 1, radius: 5, flying: true, hasteRadius: 36, hastePeriod: 3.5, hasteDuration: 1.5 },
-    oni_lord: { id: 'oni_lord', name: 'Crimson Oni Lord', hp: 900, speed: 21, gold: 120, armor: 6, spiritResist: 0, leak: 5, radius: 11, boss: true, slowResist: 0.5, ability: 'warcry', abilityEvery: 8 },
-    serpent:  { id: 'serpent', name: 'Storm Serpent', hp: 2000, speed: 25, gold: 190, armor: 9, spiritResist: 0, leak: 8, radius: 12, boss: true, slowResist: 0.5, ability: 'dash', abilityEvery: 7 },
-    sovereign:{ id: 'sovereign', name: 'Rift Sovereign', hp: 3600, speed: 18, gold: 350, armor: 12, spiritResist: 0.15, leak: 10, radius: 15, boss: true, slowResist: 0.6, ability: 'phases' }
+    imp:      { id: 'imp', name: 'Ash Imp', hp: 48, speed: 36, gold: 7, armor: 0, spiritResist: 0, leak: 1, radius: 5 },
+    wisp:     { id: 'wisp', name: 'Rift Wisp', hp: 29, speed: 58, gold: 6, armor: 0, spiritResist: 0, leak: 1, radius: 4, flying: true },
+    mite:     { id: 'mite', name: 'Ash Mite', hp: 22, speed: 46, gold: 2, armor: 0, spiritResist: 0, leak: 1, radius: 4 },
+    brute:    { id: 'brute', name: 'Iron Oni', hp: 165, speed: 24, gold: 14, armor: 4, spiritResist: 0, leak: 2, radius: 7 },
+    shade:    { id: 'shade', name: 'Veil Wraith', hp: 106, speed: 34, gold: 11, armor: 0, spiritResist: 0.35, leak: 1, radius: 6 },
+    splitter: { id: 'splitter', name: 'Hex Slime', hp: 90, speed: 30, gold: 10, armor: 0, spiritResist: 0, leak: 1, radius: 6, splitInto: 'mite', splitCount: 2, slimeOnDeath: true },
+    monk:     { id: 'monk', name: 'Lantern Monk', hp: 132, speed: 27, gold: 16, armor: 0, spiritResist: 0, leak: 1, radius: 6, heal: 7, healRadius: 34 },
+    fox:      { id: 'fox', name: 'Cinder Fox', hp: 62, speed: 41, gold: 9, armor: 0, spiritResist: 0, leak: 1, radius: 5, sprint: 1.55 },
+    kappa:    { id: 'kappa', name: 'Jade Kappa', hp: 149, speed: 25, gold: 14, armor: 7, spiritResist: 0, leak: 2, radius: 7, shell: true },
+    moth:     { id: 'moth', name: 'Moon Moth', hp: 83, speed: 32, gold: 12, armor: 0, spiritResist: 0, leak: 1, radius: 5, flying: true, hasteRadius: 36, hastePeriod: 3.5, hasteDuration: 1.5 },
+    oni_lord: { id: 'oni_lord', name: 'Crimson Oni Lord', hp: 1000, speed: 21, gold: 120, armor: 6, spiritResist: 0, leak: 5, radius: 11, boss: true, slowResist: 0.5, ability: 'warcry', abilityEvery: 8 },
+    serpent:  { id: 'serpent', name: 'Storm Serpent', hp: 2000, speed: 25, gold: 190, armor: 9, spiritResist: 0, leak: 8, radius: 12, boss: true, slowResist: 0.5, ability: 'dash', abilityEvery: 10 },
+    sovereign:{ id: 'sovereign', name: 'Rift Sovereign', hp: 4000, speed: 18, gold: 350, armor: 12, spiritResist: 0.15, leak: 10, radius: 15, boss: true, slowResist: 0.6, ability: 'phases' }
   };
 
   /* ---------------- Waves ---------------- */
-  /* groups: type, count, interval, delay */
+  /* groups: type, count, interval, delay. Bosses arrive on waves 10, 20 and 30. */
   SV.WAVES = [
     { title: 'Ashes at the Gate', groups: [{ type: 'imp', count: 8, interval: 0.8, delay: 0 }] },
     { title: 'Wisps in the Pines', groups: [{ type: 'imp', count: 8, interval: 0.75, delay: 0 }, { type: 'wisp', count: 5, interval: 0.55, delay: 6.5 }] },
+    { title: 'Lantern Road', groups: [{ type: 'imp', count: 10, interval: 0.7, delay: 0 }, { type: 'wisp', count: 6, interval: 0.5, delay: 6 }] },
     { title: 'Iron on the Road', groups: [{ type: 'imp', count: 8, interval: 0.7, delay: 0 }, { type: 'brute', count: 2, interval: 3.2, delay: 7 }] },
     { title: 'Slime Tide', groups: [{ type: 'wisp', count: 10, interval: 0.5, delay: 0 }, { type: 'splitter', count: 3, interval: 2.4, delay: 6 }] },
-    { title: 'The Crimson Oni Lord', boss: 'oni_lord', groups: [{ type: 'oni_lord', count: 1, interval: 1, delay: 3 }, { type: 'imp', count: 8, interval: 0.7, delay: 8 }, { type: 'wisp', count: 4, interval: 0.5, delay: 15 }] },
-    { title: 'Veil and Iron', groups: [{ type: 'brute', count: 4, interval: 2.6, delay: 0 }, { type: 'shade', count: 4, interval: 1.5, delay: 5 }, { type: 'imp', count: 5, interval: 0.6, delay: 11 }, { type: 'fox', count: 3, interval: 0.8, delay: 14 }] },
+    { title: 'Veil Wraiths', groups: [{ type: 'shade', count: 4, interval: 1.5, delay: 0 }, { type: 'imp', count: 8, interval: 0.6, delay: 5 }] },
+    { title: 'Fox Trail', groups: [{ type: 'fox', count: 4, interval: 0.8, delay: 0 }, { type: 'wisp', count: 8, interval: 0.45, delay: 6 }, { type: 'imp', count: 6, interval: 0.6, delay: 14 }] },
     { title: 'Lanterns in the Dark', groups: [{ type: 'monk', count: 2, interval: 4, delay: 0 }, { type: 'imp', count: 12, interval: 0.55, delay: 3 }, { type: 'wisp', count: 8, interval: 0.45, delay: 11 }] },
+    { title: 'Iron and Ash', groups: [{ type: 'brute', count: 4, interval: 2.6, delay: 0 }, { type: 'shade', count: 4, interval: 1.5, delay: 5 }, { type: 'imp', count: 6, interval: 0.6, delay: 11 }] },
+    { title: 'The Crimson Oni Lord', boss: 'oni_lord', groups: [{ type: 'oni_lord', count: 1, interval: 1, delay: 3 }, { type: 'imp', count: 8, interval: 0.7, delay: 8 }, { type: 'wisp', count: 4, interval: 0.5, delay: 15 }] },
     { title: 'Splitting Shadows', groups: [{ type: 'splitter', count: 6, interval: 1.8, delay: 0 }, { type: 'shade', count: 6, interval: 1.2, delay: 5 }, { type: 'kappa', count: 3, interval: 2.8, delay: 12 }] },
     { title: 'Rushing Storm', groups: [{ type: 'wisp', count: 12, interval: 0.38, delay: 0 }, { type: 'fox', count: 4, interval: 0.65, delay: 5.4 }, { type: 'brute', count: 5, interval: 2.2, delay: 5 }, { type: 'monk', count: 2, interval: 4, delay: 13 }] },
-    { title: 'The Storm Serpent', boss: 'serpent', groups: [{ type: 'serpent', count: 1, interval: 1, delay: 4 }, { type: 'shade', count: 6, interval: 1.2, delay: 10 }, { type: 'splitter', count: 4, interval: 1.8, delay: 16 }, { type: 'wisp', count: 8, interval: 0.4, delay: 22 }] },
+    { title: 'Jade Shells', groups: [{ type: 'kappa', count: 5, interval: 2.4, delay: 0 }, { type: 'brute', count: 4, interval: 2.4, delay: 6 }, { type: 'fox', count: 5, interval: 0.7, delay: 12 }] },
     { title: 'March of the Oni', groups: [{ type: 'brute', count: 6, interval: 2.2, delay: 0 }, { type: 'shade', count: 4, interval: 1.3, delay: 6 }, { type: 'moth', count: 2, interval: 5, delay: 6.5 }, { type: 'monk', count: 3, interval: 4, delay: 9 }, { type: 'imp', count: 10, interval: 0.5, delay: 15 }] },
     { title: 'Hexed Horizon', groups: [{ type: 'splitter', count: 8, interval: 1.5, delay: 0 }, { type: 'wisp', count: 14, interval: 0.35, delay: 4 }, { type: 'kappa', count: 5, interval: 2.2, delay: 11 }, { type: 'shade', count: 5, interval: 1.4, delay: 17 }] },
     { title: 'Choir of Embers', groups: [{ type: 'monk', count: 4, interval: 3.5, delay: 0 }, { type: 'brute', count: 8, interval: 2, delay: 4 }, { type: 'shade', count: 8, interval: 1.1, delay: 10 }, { type: 'imp', count: 10, interval: 0.45, delay: 18 }, { type: 'moth', count: 2, interval: 3, delay: 17 }] },
+    { title: 'Moon Hunt', groups: [{ type: 'moth', count: 3, interval: 3.5, delay: 0 }, { type: 'fox', count: 8, interval: 0.6, delay: 4 }, { type: 'wisp', count: 14, interval: 0.35, delay: 10 }, { type: 'splitter', count: 6, interval: 1.6, delay: 16 }] },
+    { title: 'Iron Tide', groups: [{ type: 'brute', count: 10, interval: 1.8, delay: 0 }, { type: 'kappa', count: 6, interval: 2, delay: 6 }, { type: 'shade', count: 6, interval: 1.2, delay: 14 }] },
     { title: 'The Long Night', groups: [{ type: 'shade', count: 12, interval: 0.9, delay: 0 }, { type: 'splitter', count: 8, interval: 1.4, delay: 4 }, { type: 'wisp', count: 18, interval: 0.32, delay: 10 }, { type: 'kappa', count: 4, interval: 2.1, delay: 16 }, { type: 'fox', count: 2, interval: 1, delay: 24 }] },
+    { title: 'The Storm Serpent', boss: 'serpent', groups: [{ type: 'serpent', count: 1, interval: 1, delay: 4 }, { type: 'shade', count: 6, interval: 1.2, delay: 10 }, { type: 'splitter', count: 4, interval: 1.8, delay: 16 }, { type: 'wisp', count: 8, interval: 0.4, delay: 22 }] },
+    { title: 'Ember Vigil', groups: [{ type: 'monk', count: 5, interval: 3.2, delay: 0 }, { type: 'imp', count: 14, interval: 0.45, delay: 4 }, { type: 'brute', count: 6, interval: 2.2, delay: 10 }, { type: 'moth', count: 3, interval: 4, delay: 14 }] },
+    { title: 'Storm Front', groups: [{ type: 'fox', count: 8, interval: 0.55, delay: 0 }, { type: 'wisp', count: 16, interval: 0.33, delay: 6 }, { type: 'kappa', count: 5, interval: 2, delay: 14 }] },
+    { title: 'Blood Moon', groups: [{ type: 'shade', count: 10, interval: 1, delay: 0 }, { type: 'brute', count: 8, interval: 1.8, delay: 6 }, { type: 'splitter', count: 8, interval: 1.3, delay: 12 }, { type: 'moth', count: 2, interval: 3, delay: 16 }] },
+    { title: 'Rift Chorus', groups: [{ type: 'monk', count: 4, interval: 3.2, delay: 0 }, { type: 'kappa', count: 6, interval: 2, delay: 5 }, { type: 'wisp', count: 16, interval: 0.3, delay: 12 }, { type: 'imp', count: 14, interval: 0.4, delay: 20 }] },
+    { title: 'Hollow Shore', groups: [{ type: 'brute', count: 10, interval: 1.7, delay: 0 }, { type: 'shade', count: 10, interval: 1, delay: 6 }, { type: 'fox', count: 6, interval: 0.6, delay: 14 }, { type: 'splitter', count: 8, interval: 1.3, delay: 18 }] },
+    { title: 'Dusk Legion', groups: [{ type: 'kappa', count: 8, interval: 1.8, delay: 0 }, { type: 'moth', count: 4, interval: 3, delay: 6 }, { type: 'shade', count: 8, interval: 1, delay: 12 }, { type: 'imp', count: 16, interval: 0.38, delay: 20 }] },
+    { title: 'Relentless', groups: [{ type: 'fox', count: 10, interval: 0.5, delay: 0 }, { type: 'brute', count: 10, interval: 1.6, delay: 5 }, { type: 'monk', count: 4, interval: 3, delay: 10 }, { type: 'wisp', count: 20, interval: 0.28, delay: 18 }] },
+    { title: 'Eclipse Road', groups: [{ type: 'splitter', count: 10, interval: 1.2, delay: 0 }, { type: 'shade', count: 12, interval: 0.9, delay: 4 }, { type: 'kappa', count: 6, interval: 1.8, delay: 14 }, { type: 'moth', count: 4, interval: 2.8, delay: 18 }] },
+    { title: 'Vanguard Falls', groups: [{ type: 'brute', count: 8, interval: 1.5, delay: 0 }, { type: 'wisp', count: 20, interval: 0.28, delay: 4 }, { type: 'fox', count: 8, interval: 0.5, delay: 10 }, { type: 'shade', count: 10, interval: 0.9, delay: 18 }, { type: 'monk', count: 4, interval: 3, delay: 24 }] },
     { title: 'The Rift Sovereign', boss: 'sovereign', groups: [{ type: 'sovereign', count: 1, interval: 1, delay: 4 }, { type: 'shade', count: 6, interval: 1.2, delay: 11 }, { type: 'monk', count: 3, interval: 3.5, delay: 17 }, { type: 'brute', count: 4, interval: 2.4, delay: 23 }, { type: 'wisp', count: 10, interval: 0.4, delay: 29 }] }
   ];
   SV.FINAL_WAVE = SV.WAVES.length;
 
+  /* The campaign curve is the old 15-wave curve stretched over 30 waves (x = 0.593 per wave),
+     so wave 30 lands near 6.5x base HP, about 30% above the old finale. */
   SV.hpWaveMult = function (wave) {
-    let m = 1 + 0.13 * (wave - 1) + 0.011 * (wave - 1) * (wave - 1);
-    if (wave > SV.FINAL_WAVE) m *= Math.pow(1.155, wave - SV.FINAL_WAVE);
-    return m;
+    if (wave <= SV.FINAL_WAVE) {
+      const m = (wave - 1) * 0.593;
+      return 1 + 0.13 * m + 0.011 * m * m;
+    }
+    const capMult = SV.hpWaveMult(SV.FINAL_WAVE);
+    return capMult * (1 + 0.10 * (wave - SV.FINAL_WAVE));
   };
   SV.speedWaveMult = function (wave) {
-    let m = 1 + 0.006 * Math.min(wave - 1, 30);
-    if (wave > SV.FINAL_WAVE) m *= 1 + 0.01 * (wave - SV.FINAL_WAVE);
+    let m = 1 + 0.0037 * Math.min(wave - 1, SV.FINAL_WAVE - 1);
+    if (wave > SV.FINAL_WAVE) m = Math.min(1.5, m * (1 + 0.004 * (wave - SV.FINAL_WAVE)));
     return m;
+  };
+  /* Endless gold rises with endless HP so the economy keeps pace */
+  SV.endlessGoldMult = function (wave) {
+    return wave > SV.FINAL_WAVE ? 1 + 0.06 * (wave - SV.FINAL_WAVE) : 1;
   };
 
   SV.getWave = function (wave) {
@@ -311,13 +363,13 @@
     const extra = wave - SV.WAVES.length;
     const groups = [];
     const push = (type, count, interval, delay) => groups.push({ type, count, interval, delay });
-    const base = 1 + extra * 0.32;
-    push('imp', Math.round(10 + 2.2 * extra), 0.45, 0);
-    push('wisp', Math.round(10 + 2.6 * extra), 0.33, 3 + (extra % 3));
-    push('brute', Math.round(5 + 1.1 * extra), 1.9, 8 + (extra % 2));
-    push('shade', Math.round(6 + 1.4 * extra), 1.0, 12);
-    push('splitter', Math.round(4 + 0.9 * extra), 1.4, 16 + (extra % 4));
-    push('monk', Math.round(2 + 0.5 * extra), 3.2, 20);
+    const countMult = Math.min(1 + 0.03 * extra, 2.5);
+    push('imp', Math.round(10 * countMult), 0.45, 0);
+    push('wisp', Math.round(10 * countMult), 0.33, 3 + (extra % 3));
+    push('brute', Math.round(5 * countMult), 1.9, 8 + (extra % 2));
+    push('shade', Math.round(6 * countMult), 1.0, 12);
+    push('splitter', Math.round(4 * countMult), 1.4, 16 + (extra % 4));
+    push('monk', Math.round(2 * countMult), 3.2, 20);
     // Rotate a new contingent into each endless wave.
     const [baseType, type] = [['shade','moth'], ['imp','fox'], ['brute','kappa']][extra % 3];
     const source = groups.find(g => g.type === baseType);
@@ -326,7 +378,7 @@
     push(type, count, source.interval * 1.5, source.delay + source.interval / 2);
     const bossCycle = extra % 5;
     const bossType = bossCycle === 0 ? 'sovereign' : bossCycle === 2 ? 'serpent' : bossCycle === 4 ? 'oni_lord' : null;
-    if (bossType) groups.unshift({ type: bossType, count: 1 + Math.floor(extra / 10), interval: 2.2, delay: 4, endlessBoss: 1 + extra * 0.25 * base });
+    if (bossType) groups.unshift({ type: bossType, count: 1 + Math.floor(extra / 10), interval: 2.2, delay: 4, endlessBoss: 1 + extra * 0.06 });
     return { title: 'Endless Rift ' + extra, groups, endless: true };
   };
 })();

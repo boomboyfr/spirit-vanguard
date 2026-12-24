@@ -33,7 +33,7 @@
       this.departures=[];
       this.report={bosses:0,arts:0,upgrades:0,damage:{}};
       this.kills = 0; this.leaks = 0; this.goldEarned = 0; this.towersBuilt = 0; this.damageDealt = 0;
-      this.towers = []; this.enemies = []; this.projectiles = []; this.zones = [];
+      this.towers = []; this.enemies = []; this.projectiles = []; this.zones = []; this.robots = [];
       this.effects = []; this.particles = []; this.texts = [];
       this.occupied = new Map();
       this.bossRef = null;
@@ -71,7 +71,7 @@
       this.waveActive = false;
       this.prepTotal = 14; this.prepTimer = 14;
       this.banner = null;
-      this.enemies = []; this.projectiles = []; this.spawnQueue = [];
+      this.enemies = []; this.projectiles = []; this.spawnQueue = []; this.robots = [];
       SV.Audio.setIntensity(1);
       this.showBanner('ENDLESS RIFT', 'The Rift does not sleep...', 2.6, 'wave');
       if (this.cb.onModeChange) this.cb.onModeChange();
@@ -217,7 +217,8 @@
 
     cycleTarget() {
       const t = this.selectedTower; if (!t || this.state !== 'playing') return;
-      if (t.order === 'shrine') { this.notify('Shrine auras need no target — they boost every nearby order', 'info'); return; }
+      if (t.order === 'shrine') { this.notify('Shrine auras need no target — they boost nearby attack damage only', 'info'); return; }
+      if (t.order === 'mechanic') { this.notify('Workshops deploy mines automatically — no target needed', 'info'); return; }
       const i = SV.TARGET_MODES.findIndex((m) => m.id === t.targetMode);
       t.targetMode = SV.TARGET_MODES[(i + 1) % SV.TARGET_MODES.length].id;
       SV.Audio.sfx('click');
@@ -322,8 +323,13 @@
     /* ---------------- status effects ---------------- */
     applyBurn(e, dps, dur, tower) {
       if (e.dead) return;
-      if (dps >= e.burnDps || e.burnUntil <= this.time) { e.burnDps = Math.max(dps, e.burnUntil > this.time ? e.burnDps : 0); e.burnUntil = this.time + dur; e.burnTick = 0; e.burnTower = tower; }
-      else e.burnUntil = Math.max(e.burnUntil, this.time + dur * 0.5);
+      const wasBurning = e.burnUntil > this.time && e.burnDps > 0;
+      if (dps >= e.burnDps || !wasBurning) {
+        e.burnDps = Math.max(dps, wasBurning ? e.burnDps : 0);
+        e.burnUntil = this.time + dur;
+        if (!wasBurning) e.burnTick = 0; // fresh burn only; keep phase on refresh
+        e.burnTower = tower;
+      } else e.burnUntil = Math.max(e.burnUntil, this.time + dur * 0.5);
     }
     applySlow(e, pct, dur) {
       if (e.dead) return;
@@ -340,6 +346,10 @@
       if (e.dead) return;
       if (e.markUntil <= this.time) e.markPct = 0;
       e.markPct = Math.max(e.markPct, pct); e.markUntil = this.time + dur;
+    }
+    applyLasso(e, dur) {
+      if (e.dead || e.boss) return;
+      e.stunUntil = Math.max(e.stunUntil, this.time + dur);
     }
 
     /* ---------------- damage / death ---------------- */
@@ -411,7 +421,7 @@
       this.kills++;
       if (opts && opts.tower) opts.tower.kills++;
       const inc = SV.DIFFICULTIES[this.diffId].income;
-      const reward = Math.max(1, Math.round(e.gold * (1 + 0.035 * Math.max(0, this.wave - 1)) * inc * Math.pow(e.rewardMult || 1, 0.5)));
+      const reward = Math.max(1, Math.round(e.gold * (1 + 0.03 * Math.max(0, this.wave - 1)) * inc * SV.endlessGoldMult(this.wave) * Math.pow(e.rewardMult || 1, 0.5)));
       this.gold += reward; this.goldEarned += reward;
       this.spirit = Math.min(this.maxSpirit, this.spirit + (wasBoss ? this.maxSpirit : e.type === 'mite' ? 0.6 : 1.8));
       this.addText(e.x, e.y - (wasBoss ? 26 : 16), '+' + reward, '#ffd166', { size: wasBoss ? 14 : 10, life: wasBoss ? 1.3 : 0.65, vy: 18 });
@@ -430,6 +440,18 @@
           this.spawnEnemy(e.splitInto, { dist: d, hpOverride: Math.max(12, e.maxHp * 0.3), isSplit: true });
         }
         this.addParticles(e.x, e.y - 4, 10, ['#b8ff8a', '#5bd36a', '#b06cff'], 55, 0.5, { up: 10 });
+      }
+      if (e.def.slimeOnDeath) {
+        let nearest = null, nd = Infinity;
+        for (const tw of this.towers) {
+          const d2 = SV.dist2(tw.x, tw.y, e.x, e.y);
+          if (d2 < nd) { nd = d2; nearest = tw; }
+        }
+        if (nearest && nd <= 70 * 70) {
+          nearest.slimedUntil = this.time + 3;
+          this.addText(nearest.x, nearest.y - 20, 'SLIMED!', '#b8ff8a', { size: 8, life: 0.6 });
+          this.addParticles(nearest.x, nearest.y - 4, 8, ['#b8ff8a', '#5bd36a'], 40, 0.4, { grav: 10 });
+        }
       }
     }
 
@@ -506,7 +528,7 @@
     onWaveComplete() {
       this.waveActive = false; this.phase = 'intermission'; this.spawnQueue = [];
       const inc = SV.DIFFICULTIES[this.diffId].income;
-      const bonus = Math.round((25 + this.wave * 5) * inc);
+      const bonus = Math.round((25 + this.wave * 5) * inc * SV.endlessGoldMult(this.wave));
       this.gold += bonus; this.goldEarned += bonus;
       this.addText(240, 84, 'WAVE CLEAR  +' + bonus + ' GOLD', '#ffe066', { size: 13, life: 1.4, vy: 14 });
       SV.Audio.sfx('coin');
@@ -557,7 +579,7 @@
 
     /* Shrine Order: strongest nearby aura amplifies attack damage (auras do not stack) */
     auraBoost(t) {
-      if (!t || t.order === 'shrine') return 0;
+      if (!t || t.order === 'shrine' || t.order === 'mechanic') return 0;
       let best = 0;
       for (const s of this.towers) {
         if (s.order !== 'shrine' || s === t) continue;
@@ -570,7 +592,7 @@
       let n = 0;
       const st = this.towerStats(s);
       for (const t of this.towers) {
-        if (t.order === 'shrine') continue;
+        if (this.auraBoost(t) <= 0) continue;
         if (SV.dist(s.x, s.y - 3, t.x, t.y - 3) <= st.range) n++;
       }
       return n;
@@ -583,7 +605,7 @@
         const dx = e.x - t.x, dy = e.y - (t.y - 3), d2 = dx * dx + dy * dy;
         if (d2 > (st.range + e.radius * 0.7) * (st.range + e.radius * 0.7)) continue;
         let val;
-        if (t.targetMode === 'first') val = e.dist * 10000 + e.hp;
+        if (t.targetMode === 'first') val = e.dist * 10000 + Math.min(e.hp, 9999);
         else if (t.targetMode === 'strong') val = e.maxHp * 10000 + (1 - e.hp / e.maxHp) * 1000 + e.dist * 0.01;
         else val = -Math.sqrt(d2) * 10000 + e.dist;
         if (val > bestVal) { bestVal = val; best = e; bestD = d2; }
@@ -594,16 +616,82 @@
     updateTowers(dt) {
       for (const t of this.towers) {
         const st = this.towerStats(t);
-        if (t.cooldown > 0) t.cooldown -= dt;
         if (t.fireAnim > 0) t.fireAnim -= dt;
         if (t.order === 'shrine') { t.target = null; t.cooldown = 0; continue; }
+        if (t.order === 'mechanic') {
+          t.target = null;
+          if (t.cooldown > 0) t.cooldown -= dt;
+          if (t.cooldown <= 0) { this.spawnRobot(t, st); t.cooldown = st.interval; }
+          continue;
+        }
+        if (t.volleyLeft > 0) {
+          t.volleyTimer -= dt;
+          if (t.volleyTimer <= 0) {
+            if (t.volleyTarget && !t.volleyTarget.dead) { this.fireOutlawShot(t, st, t.volleyTarget); t.volleyLeft--; t.volleyTimer = 0.1; }
+            else t.volleyLeft = 0;
+          }
+        }
+        if (t.cooldown > 0) t.cooldown -= dt;
         const target = this.findTarget(t, st);
         t.target = target;
         if (target) {
           t.angle = Math.atan2(target.y - (t.y - 3), target.x - t.x);
-          if (t.cooldown <= 0) { this.towerAttack(t, st, target); t.swingLength=t.fireAnim; t.swingAngle=t.angle; t.cooldown = Math.max(st.interval, 0.05); }
+          if (t.cooldown <= 0) {
+            this.towerAttack(t, st, target); t.swingLength=t.fireAnim; t.swingAngle=t.angle;
+            let eff = st.interval;
+            if (t.slimedUntil > this.time) eff *= 1.3;
+            t.cooldown = Math.max(eff, 0.05);
+          }
         } else if (t.cooldown < 0) t.cooldown = 0;
       }
+    }
+
+    fireOutlawShot(t, st, target) {
+      const dmg = st.dmg * (1 + this.auraBoost(t));
+      const shots = st.burst || 1, bmul = shots > 1 ? (st.burstMult || 1) : 1;
+      for (let i = 0; i < shots; i++) {
+        const spread = shots > 1 ? (i - (shots - 1) / 2) * 5 : 0;
+        this.projectiles.push({ kind: 'bullet', x: t.x + 2, y: t.y - 8, target, dmg: dmg * bmul, dmgType: 'phys', speed: 320, tower: t, life: 1.2, spread, vx: 0, vy: 0, trail: [] });
+      }
+      this.addParticles(t.x + 3, t.y - 8, 3, ['#ffe9a8', '#caa968', '#fff3d6'], 48, 0.25, { ang: t.angle, spread: 0.3, grav: 0 });
+      SV.Audio.sfx('shoot');
+      t.fireAnim = 0.2;
+    }
+
+    spawnRobot(t, st) {
+      const dist = SV.PATH.total - 2, pos = SV.pathPos(dist);
+      this.robots.push({
+        id: this.nextId++, x: pos.x, y: pos.y, dist, speed: st.robotSpeed || 50,
+        charges: st.charges || 1, pct: st.pct || 0.16, tower: t, hit: new Set(), dead: false
+      });
+      this.addRing(t.x, t.y - 2, 4, 16, 0.3, '#caa968', { width: 2 });
+      this.addParticles(t.x, t.y - 4, 8, ['#caa968', '#8a6848', '#fff3d6'], 40, 0.4, { grav: 20 });
+      SV.Audio.sfx('place');
+    }
+
+    updateRobots(dt) {
+      if (!this.robots.length) return;
+      for (const r of this.robots) {
+        if (r.dead) continue;
+        r.dist -= r.speed * dt;
+        if (r.dist <= 1) { r.dead = true; continue; }
+        const pos = SV.pathPos(r.dist);
+        r.x = pos.x; r.y = pos.y;
+        for (const e of this.enemies) {
+          if (e.dead || r.hit.has(e.id)) continue;
+          if (SV.dist(e.x, e.y, r.x, r.y) <= e.radius + 5) {
+            const dmg = Math.max(1, Math.round(e.hp * (e.boss ? Math.min(r.pct, 0.05) : r.pct)));
+            this.damageEnemy(e, dmg, 'true', { tower: r.tower, color: '#ffd9a8', size: 10 });
+            r.hit.add(e.id); r.charges--;
+            this.addRing(r.x, r.y, 2, 16, 0.3, '#ffb347', { width: 2 });
+            this.addParticles(r.x, r.y - 2, 10, ['#ffb347', '#caa968', '#fff3d6'], 55, 0.45, { grav: 20 });
+            SV.Audio.sfx('hit');
+            if (r.charges <= 0) r.dead = true;
+            break;
+          }
+        }
+      }
+      if (this.robots.some((r) => r.dead)) this.robots = this.robots.filter((r) => !r.dead);
     }
 
     towerAttack(t, st, target) {
@@ -706,6 +794,21 @@
         this.shake = Math.max(this.shake, hit.length > 2 ? 2.4 : 1.6);
         t.fireAnim = 0.24;
         SV.Audio.sfx('thunder');
+      } else if (order === 'outlaw') {
+        this.fireOutlawShot(t, st, target);
+        t.volleyLeft = (st.volley || 1) - 1; t.volleyTimer = 0.1; t.volleyTarget = target;
+        if (st.lassoEvery && t.attackCount % st.lassoEvery === 0) {
+          const pool = this.enemies.filter((e) => !e.dead && !e.boss && e !== target && this.inTowerRange(t, e, st.range));
+          if (pool.length) {
+            const victim = pool[(Math.random() * pool.length) | 0];
+            this.applyLasso(victim, st.lassoDur);
+            this.effects.push({ kind: 'bolt', pts: [{ x: t.x, y: t.y - 10 }, { x: victim.x, y: victim.y - 4 }], life: 0.3, maxLife: 0.3, color: '#caa968' });
+            this.addText(victim.x, victim.y - 24, 'LASSOED!', '#e8c08a', { size: 8, life: 0.6 });
+            this.addRing(victim.x, victim.y - 2, 4, 16, 0.3, '#caa968', { width: 2 });
+            SV.Audio.sfx('click');
+          }
+        }
+        t.fireAnim = 0.2;
       }
     }
 
@@ -852,6 +955,21 @@
           }
           p.x += p.vx * dt; p.y += p.vy * dt;
           if (p.x < -10 || p.x > W + 10 || p.y < -10 || p.y > H + 10) p.done = true;
+        } else if (p.kind === 'bullet') {
+          if (alive) {
+            const tx = p.target.x, ty = p.target.y - 3;
+            const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy) || 1;
+            const step = p.speed * dt;
+            if (d <= step + 4 + p.target.radius * 0.4) {
+              this.damageEnemy(p.target, p.dmg, p.dmgType, { tower: p.tower, color: '#fff3d6', size: 9 });
+              this.addParticles(tx, ty, 3, ['#fff3d6', '#ffd97a'], 45, 0.25, { grav: 0 });
+              SV.Audio.sfx('hit');
+              p.done = true; continue;
+            }
+            p.vx = (dx / d) * p.speed; p.vy = (dy / d) * p.speed;
+          }
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          if (p.x < -10 || p.x > W + 10 || p.y < -10 || p.y > H + 10) p.done = true;
         }
       }
       if (this.projectiles.some((p) => p.done)) this.projectiles = this.projectiles.filter((p) => !p.done);
@@ -937,6 +1055,7 @@
       if (this.state !== 'playing') return;
       this.updateEnemies(dt);
       if (this.state !== 'playing') return;
+      this.updateRobots(dt);
       if (this.enemies.some((e) => e.dead)) this.enemies = this.enemies.filter((e) => !e.dead);
       this.updateZones(dt);
       if (this.state !== 'playing') return;

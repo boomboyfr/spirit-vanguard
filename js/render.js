@@ -4,7 +4,7 @@
   'use strict';
   const SV = window.SV, R = SV.Game.prototype, TAU = SV.TAU, C = SV.CELL, W = SV.W, H = SV.H;
   const S = SV.Sprites;
-  const ORDER_COLOR = { kaze: '#55f2dc', ember: '#ff9a5a', hex: '#b77bff', star: '#ffe066', storm: '#ffe45c', shrine: '#ff9ec4' };
+  const ORDER_COLOR = { kaze: '#55f2dc', ember: '#ff9a5a', hex: '#b77bff', star: '#ffe066', storm: '#ffe45c', shrine: '#ff9ec4', mechanic: '#8fd9b8', outlaw: '#e8a06a' };
   const BOSS_COLOR = { oni_lord: '#ff6b4a', serpent: '#55d7ff', sovereign: '#c06bff' };
   const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -187,6 +187,7 @@
     // a few wisps drifting for life
     [140, 330, 520, 760, 940].forEach((d, i) => {
       const p = SV.pathPos((d + rt * 18 + i * 37) % SV.PATH.total);
+      if (p.x < 40 || p.x > 440) return;
       const img = S.enemyFrame('wisp', Math.floor(rt * 6 + i) % 2);
       ctx.globalAlpha = 0.9;
       ctx.drawImage(img, 0, 0, S.ENEMY_NW, S.ENEMY_NH, p.x - S.ENEMY_DW / 2, p.y + 6 - S.ENEMY_DH + Math.sin(rt * 4 + i) * 1.5, S.ENEMY_DW, S.ENEMY_DH);
@@ -380,6 +381,10 @@
     for (const t of this.towers) {
       ctx.beginPath(); ctx.ellipse(t.x, t.y + 8, 9, 3, 0, 0, TAU); ctx.fill();
     }
+    for (const r of this.robots) {
+      if (r.dead) continue;
+      ctx.beginPath(); ctx.ellipse(r.x, r.y + 7, 8.2, 2.6, 0, 0, TAU); ctx.fill();
+    }
     for (const e of this.enemies) {
       if (e.dead) continue;
       const rx = e.boss ? (e.type === 'serpent' ? 15 : 12) : e.radius + 2.6;
@@ -393,17 +398,32 @@
     const actors = [];
     for (const t of this.towers) actors.push({ y: t.y + 7, kind: 't', ref: t });
     for (const e of this.enemies) if (!e.dead) actors.push({ y: e.y + 5 + (e.boss ? 1 : 0), kind: 'e', ref: e });
+    for (const r of this.robots) if (!r.dead) actors.push({ y: r.y + 4, kind: 'r', ref: r });
     actors.sort((a, b) => a.y - b.y);
     for (const a of actors) {
-      if (a.kind === 't') this.drawTower(ctx, a.ref, rt); else this.drawEnemy(ctx, a.ref, rt);
+      if (a.kind === 't') this.drawTower(ctx, a.ref, rt);
+      else if (a.kind === 'e') this.drawEnemy(ctx, a.ref, rt);
+      else this.drawRobot(ctx, a.ref, rt);
     }
+  };
+
+  R.drawRobot = function (ctx, r, rt) {
+    // Same 72px art grid as foes and towers; four-frame roll (treads, key, embers).
+    const frame = S.robotFrame(Math.floor(rt * 8 + r.id * 0.5));
+    const bx = Math.round(r.x), by = Math.round(r.y) + 4;
+    ctx.save();
+    ctx.translate(bx, by);
+    ctx.scale(-1, 1);
+    ctx.drawImage(frame, 0, 0, S.ROBOT_NW, S.ROBOT_NH, -S.ROBOT_ANCHOR.x, -S.ROBOT_ANCHOR.y, S.ROBOT_DW, S.ROBOT_DH);
+    ctx.restore();
   };
 
   R.drawTower = function (ctx, t, rt) {
     const col = ORDER_COLOR[t.order], def = SV.TOWERS[t.order];
+    const vk = (t.order === 'outlaw' && t.branch === 1) ? 'outlawShotgun' : t.order;
     const swing=t.fireAnim>0 ? 1-t.fireAnim/t.swingLength : 0;
-    const frame = t.fireAnim>0 ? S.attackFrame(t.order,t.lvl,swing<.23?1:swing<.65?2:3)
-      : S.towerFrame(t.order,t.lvl,Math.floor(rt*2.2+t.id*.7)&1);
+    const frame = t.fireAnim>0 ? S.attackFrame(vk,t.lvl,swing<.23?1:swing<.65?2:3)
+      : S.towerFrame(vk,t.lvl,Math.floor(rt*2.2+t.id*.7)&1);
     // aura
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
@@ -661,6 +681,14 @@
         g.addColorStop(0, 'rgba(255,255,255,0.95)'); g.addColorStop(0.3, 'rgba(140,245,255,0.75)'); g.addColorStop(0.65, 'rgba(255,214,102,0.35)'); g.addColorStop(1, 'rgba(255,180,64,0)');
         ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, 9, 0, TAU); ctx.fill(); ctx.restore();
         ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(p.x) - 2, Math.round(p.y) - 1, 4, 2); ctx.fillRect(Math.round(p.x) - 1, Math.round(p.y) - 2, 2, 4);
+      } else if (p.kind === 'bullet') {
+        ctx.save();
+        const ang = Math.atan2(p.vy, p.vx);
+        ctx.translate(p.x, p.y); ctx.rotate(ang);
+        ctx.fillStyle = '#2a1d12'; ctx.fillRect(-4, -1, 8, 2);
+        ctx.fillStyle = '#ffe9a8'; ctx.fillRect(-2, -1, 4, 2);
+        ctx.fillStyle = '#fff3d6'; ctx.fillRect(2, -0.5, 2, 1);
+        ctx.restore();
       }
     }
   };

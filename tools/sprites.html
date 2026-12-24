@@ -17,6 +17,7 @@
 <script src="../js/pixel_kit.js"></script>
 <script src="../js/art_towers_a.js"></script>
 <script src="../js/art_towers_b.js"></script>
+<script src="../js/art_towers_c.js"></script>
 <script src="../js/art_foes_a.js"></script>
 <script src="../js/art_foes_b.js"></script>
 <script src="../js/art_foes_c.js"></script>
@@ -54,6 +55,7 @@
       section((boss?'Bosses':'Enemies')+' · frame '+f,ids.map(id=>[S.enemyFrame(id,f),id]));
     }
   }
+  section('Forge Order — clockwork mine-bot frames', [0,1,2,3].map(f=>[S.robotFrame(f),'robot f'+f]));
   section('Spirit Arts',Object.keys(SV.ARTS).map(id=>[S.artIcon(id,2,0),id]),true);
 </script>
 </body></html>
